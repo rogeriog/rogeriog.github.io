@@ -105,6 +105,22 @@
       "x_url": "",
       "url": "./modnetpt/",
       "logo": "./modnetpt/assets/logos/modnetpt.svg"
+    },
+    {
+      "slug": "ai-research-kit",
+      "title": "The AI-powered research kit",
+      "date": "2026-12-16",
+      "summary": "Computational research with AI agents on two anchors and a budget: every printed number traceable to its script and results file, pending numbers red until real, a style canon that compounds, and a prompt-driven publication pipeline — with a live claims-checker demo running on the kit's own example.",
+      "tags": [
+        "ai-agents",
+        "reproducibility",
+        "workflow",
+        "interactive"
+      ],
+      "source_url": "https://github.com/rogeriog/ai-powered-research-kit",
+      "x_url": "",
+      "url": "./ai-research-kit/",
+      "logo": "./ai-research-kit/assets/logos/aikit.svg"
     }
   ]
 }

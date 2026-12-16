@@ -171,6 +171,17 @@
           "url": "https://github.com/rogeriog/rogeriog.github.io"
         }
       ]
+    },
+    {
+      "name": "AI-powered research kit",
+      "description": "Conventions, templates and tools for computational research done with AI coding agents: every number in a paper traceable to the script and results file that produced it, checked claims, pending numbers printed red, and a prompt-driven publication pipeline. Tested in real papers in computational materials science.",
+      "tags": [
+        "AI agents",
+        "Reproducibility",
+        "Provenance",
+        "LaTeX"
+      ],
+      "url": "https://github.com/rogeriog/ai-powered-research-kit"
     }
   ]
 }
