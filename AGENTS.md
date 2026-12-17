@@ -31,11 +31,18 @@ All published files live under `docs/` — the Jekyll build is skipped via `docs
   in `docs/garden/skills/<file>` and render client-side (lazy-fetched on expand).
 - `publications.json` is machine-owned by `update_scholar.py` — do not hand-edit entries;
   badges may be curated via `BADGE_MAP` in the script.
-- Digital garden lives in `docs/garden/`: one self-contained `<slug>.html` per post
-  (copy `_template.html`) plus a matching entry in `docs/garden/posts.json`
-  (`{slug,title,date,summary,tags[],source_url,x_url}` — `source_url`/`x_url` may be
-  `""`). The damselfly branding (`assets/garden-damselfly.jpg`) belongs to the garden
-  only — never use it as the main-site identity. Posts are short notes on a paper or
+- Digital garden lives in `docs/garden/`: one self-contained `<slug>.html` (or
+  `<slug>/index.html`) per post (copy `_template.html`) plus a matching entry in
+  `docs/garden/posts.json`
+  (`{slug,title,date,summary,tags[],source_url,x_url,url?,logo?,draft?}` —
+  `source_url`/`x_url` may be `""`). `"draft": true` marks a post awaiting
+  Rogério's review: it renders on `/garden/` pinned at the top with a DRAFT
+  badge, but is excluded from the main-page garden strip (a horizontal scroll
+  of approved posts). When a post needs his review, ALWAYS send him the
+  clickable URL (e.g. `rogeriog.github.io/garden/<slug>/`) — never ask him to
+  hunt for it. Approval = remove the `draft` flag. The damselfly branding
+  (`assets/garden-damselfly.jpg`) belongs to the garden only — never use it as
+  the main-site identity. Posts are short notes on a paper or
   idea: 3–8 paragraphs, one idea, his voice. `x_url` is filled in after the X version
   is approved and published (see `social/` in the agent workspace).
 - Images go in `docs/assets/`; keep them < 500 KB and referenced with relative paths.

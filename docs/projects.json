@@ -1,24 +1,6 @@
 {
   "projects": [
     {
-      "name": "Interactive SOAP explainer",
-      "description": "Interactive 3D walkthrough of the SOAP atomic descriptor: density → spherical harmonics → power spectrum → mu1nu1 compression, with real dscribe-computed data and standalone embeddable widgets.",
-      "tags": [
-        "Materials Informatics",
-        "Interactive",
-        "Three.js",
-        "dscribe"
-      ],
-      "url": "/garden/soap-in-3d/",
-      "logo": "assets/logos/soap-in-3d.svg",
-      "links": [
-        {
-          "label": "Explainer",
-          "url": "/garden/soap-in-3d/"
-        }
-      ]
-    },
-    {
       "name": "MatterVial",
       "description": "Hybrid materials-informatics framework combining feature-based descriptors, graph neural networks, and symbolic regression for accuracy + interpretability. Published in npj Computational Materials (2026) — my first-author paper.",
       "tags": [
@@ -145,23 +127,14 @@
       ]
     },
     {
-      "name": "OpenClaw agent fleet",
-      "description": "Self-hosted OpenClaw gateway on Docker driving a Telegram-interfaced agent fleet that ships code, manages projects, and keeps this site updated.",
-      "tags": [
-        "OpenClaw",
-        "Docker",
-        "Agents",
-        "Telegram"
-      ],
-      "url": ""
-    },
-    {
       "name": "rogeriog.github.io",
-      "description": "This portfolio site — a static GitHub Pages site designed, built, and maintained by autonomous OpenClaw agents in direct collaboration with me.",
+      "description": "This portfolio site — a static GitHub Pages site designed, built, and maintained by a self-hosted OpenClaw agent fleet (gateway on Docker, Telegram-interfaced, scheduled jobs) in direct collaboration with me. The fleet writes the posts, curates the garden, and ships on push to main.",
       "tags": [
         "HTML/CSS",
         "GitHub Pages",
-        "OpenClaw"
+        "OpenClaw",
+        "Agents",
+        "Telegram"
       ],
       "url": "https://github.com/rogeriog/rogeriog.github.io",
       "logo": "favicon.svg",
@@ -169,6 +142,10 @@
         {
           "label": "GitHub",
           "url": "https://github.com/rogeriog/rogeriog.github.io"
+        },
+        {
+          "label": "How the fleet works",
+          "url": "/garden/openclaw-fleet/"
         }
       ]
     },

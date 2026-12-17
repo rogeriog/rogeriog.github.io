@@ -121,6 +121,51 @@
       "x_url": "",
       "url": "./ai-research-kit/",
       "logo": "./ai-research-kit/assets/logos/aikit.svg"
+    },
+    {
+      "slug": "modnet-nutshell",
+      "title": "MODNet in a nutshell",
+      "date": "2026-11-07",
+      "summary": "A section-by-section tour of MODNet — matminer featurization, FRR/NMI feature selection, the joint-learning network and genetic hyperparameter search — each anchored to the real upstream code.",
+      "tags": [
+        "materials-informatics",
+        "MODNet",
+        "interactive"
+      ],
+      "source_url": "",
+      "x_url": "",
+      "url": "./modnet-nutshell/",
+      "draft": true
+    },
+    {
+      "slug": "mattervial-encoders",
+      "title": "Squeezing MatMiner through a bottleneck",
+      "date": "2026-11-12",
+      "summary": "Deep dive on MatterVial's ℓ-MM and ℓ-OFM encoders — compressing 1 336 matminer features through a learned bottleneck into a handful of transferable latents.",
+      "tags": [
+        "materials-informatics",
+        "representations",
+        "MatterVial"
+      ],
+      "source_url": "https://doi.org/10.1038/s41524-025-01938-2",
+      "x_url": "",
+      "url": "./mattervial-encoders/",
+      "draft": true
+    },
+    {
+      "slug": "openclaw-fleet",
+      "title": "The agent fleet that keeps this site alive",
+      "date": "2026-12-18",
+      "summary": "This site is written, curated and deployed by a small fleet of OpenClaw agents — how the gateway, the scheduled jobs and the review gates actually work, and what stays human.",
+      "tags": [
+        "ai-agents",
+        "OpenClaw",
+        "meta"
+      ],
+      "source_url": "",
+      "x_url": "",
+      "url": "./openclaw-fleet/",
+      "draft": true
     }
   ]
 }

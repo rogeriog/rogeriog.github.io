@@ -68,6 +68,12 @@
         .post-links { margin-top:10px; font-size:.78rem; display:flex; gap:16px; }
         .post-links span { color:var(--teal); }
         .empty { color:var(--text-dim); font-style:italic; padding:40px 0; text-align:center; }
+        .post-card.draft { position:relative; border-color:rgba(232,160,90,.45); border-style:dashed; }
+        .post-card.draft:hover { border-color:var(--gold); }
+        .draft-badge { position:absolute; top:14px; right:14px; font-family:'Space Grotesk';
+            font-size:.78rem; font-weight:700; letter-spacing:.14em; color:#0d0705;
+            background:var(--gold); border-radius:8px; padding:4px 12px; }
+        .post-card.draft h2 { padding-right:88px; }
         footer { text-align:center; padding:36px 6vw; color:var(--text-dim); font-size:.8rem;
             border-top:1px solid var(--border); }
         footer a { color:var(--text-dim); }
@@ -138,10 +144,12 @@
         .then(r => r.json())
         .then(data => {
             const list = document.getElementById('postList');
-            const posts = (data.posts || []).slice().sort((a,b) => b.date.localeCompare(a.date));
+            const posts = (data.posts || []).slice().sort((a,b) =>
+                (b.draft?1:0)-(a.draft?1:0) || b.date.localeCompare(a.date));
             if (!posts.length) { list.innerHTML = '<p class="empty">Nothing planted yet.</p>'; return; }
             list.innerHTML = posts.map(p => `
-                <a class="post-card" href="${p.url || './' + p.slug + '.html'}">
+                <a class="post-card${p.draft ? ' draft' : ''}" href="${p.url || './' + p.slug + '.html'}">
+                    ${p.draft ? '<span class="draft-badge">DRAFT</span>' : ''}
                     ${p.logo ? `<img class="post-logo" src="${p.logo}" alt="${p.title} logo" loading="lazy">` : ''}
                     <div class="post-meta">
                         <span>${p.date}</span>
