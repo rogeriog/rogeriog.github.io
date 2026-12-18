@@ -116,6 +116,8 @@
         .hero-name .highlight { background:linear-gradient(90deg,var(--primary),var(--secondary));
             -webkit-background-clip:text; background-clip:text; color:transparent; }
         .hero-subtitle { color:var(--text); font-size:1.02rem; font-weight:500; margin-bottom:10px; }
+        .hero-sub2 { display:block; margin-top:4px; color:var(--text-muted); font-weight:400; font-size:.95rem; text-wrap:balance; }
+        .hero-sub2 .nb { white-space:nowrap; color:var(--text); }
         .hero-affiliation { color:var(--text-muted); font-size:.86rem; margin-bottom:20px;
             display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
         .hero-affiliation i { color:var(--primary); }
@@ -309,7 +311,8 @@
             </div>
             <div class="mission-tag"><i class="fas fa-infinity"></i> Learning systems that make scientific discovery faster and more reliable</div>
             <h1 class="hero-name">Rogério <span class="highlight">Gouvêa</span></h1>
-            <p class="hero-subtitle">Computational materials scientist building machine learning for discovery — from first-principles physics to autonomous workflows</p>
+            <p class="hero-subtitle">Computational materials scientist
+                <span class="hero-sub2">Machine learning for discovery, from <span class="nb">first-principles physics</span> to <span class="nb">autonomous workflows</span></span></p>
             <p class="hero-affiliation">
                 <i class="fas fa-map-marker-alt"></i> MODL, IMCN, UCLouvain, Belgium
                 <span style="color:var(--border)">|</span>
