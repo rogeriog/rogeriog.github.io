@@ -166,6 +166,53 @@
       "x_url": "",
       "url": "./openclaw-fleet/",
       "draft": false
+    },
+    {
+      "slug": "ga-evolution-demo",
+      "title": "Watch a genetic algorithm pick a model — prototype",
+      "date": "2026-12-09",
+      "summary": "Prototype: a population of MODNet-style model configs evolves live in the browser — tournament selection, crossover, mutation — proving the interaction pattern for the GA section of the MODNet explainer.",
+      "tags": [
+        "prototype",
+        "genetic-algorithms",
+        "MODNet",
+        "interactive"
+      ],
+      "source_url": "",
+      "x_url": "",
+      "url": "./prototypes/ga-evolution-demo/",
+      "draft": true
+    },
+    {
+      "slug": "nn-pruning-demo",
+      "title": "Prune a network, watch it think — prototype",
+      "date": "2026-11-15",
+      "summary": "Prototype: slide a sparsity control and watch a tiny neural net's decision surface thin out — accuracy holds to ~70% pruned, then falls apart. Seed for an interactive compression explainer.",
+      "tags": [
+        "prototype",
+        "compression",
+        "interactive"
+      ],
+      "source_url": "",
+      "x_url": "",
+      "url": "./prototypes/nn-pruning-demo/",
+      "draft": true
+    },
+    {
+      "slug": "meidnet-demo",
+      "title": "Inverse design in the browser — prototype",
+      "date": "2026-12-14",
+      "summary": "Prototype: set a target refractive index and band gap, watch candidate oxide mixtures hill-climb to the target — the inverse-design loop a MEIDNet explainer would need.",
+      "tags": [
+        "prototype",
+        "inverse-design",
+        "MEIDNet",
+        "interactive"
+      ],
+      "source_url": "",
+      "x_url": "",
+      "url": "./prototypes/meidnet-demo/",
+      "draft": true
     }
   ]
 }

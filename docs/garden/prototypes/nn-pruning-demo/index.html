@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prune a network, watch it think — prototype</title>
+<style>
+  :root { --bg:#0f1115; --panel:#171a21; --ink:#e6e9f0; --dim:#8b93a5;
+          --acc:#4ade80; --warn:#fbbf24; --bad:#f87171; --line:#2a2f3a; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 system-ui, sans-serif; background:var(--bg); color:var(--ink); }
+  header { padding:20px 24px 8px; }
+  h1 { font-size:20px; margin:0 0 4px; }
+  header p { margin:0; color:var(--dim); }
+  main { display:grid; grid-template-columns: 340px 1fr; gap:16px; padding:16px 24px 32px; max-width:1200px; margin:0 auto; }
+  @media (max-width:900px){ main { grid-template-columns:1fr; } }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:14px 16px; }
+  h2 { font-size:14px; text-transform:uppercase; letter-spacing:.06em; color:var(--dim); margin:0 0 10px; }
+  label { display:block; font-size:13px; margin:10px 0 2px; }
+  input[type=range] { width:100%; }
+  .stat { display:flex; justify-content:space-between; font-size:13px; padding:3px 0; border-bottom:1px dotted var(--line); }
+  .stat b { font-variant-numeric:tabular-nums; }
+  .acc-big { font-size:34px; font-weight:700; font-variant-numeric:tabular-nums; margin:6px 0; }
+  .mono { font-family:ui-monospace, monospace; }
+  .note { font-size:12.5px; color:var(--dim); margin-top:10px; }
+  canvas { width:100%; border-radius:8px; display:block; background:#0b0d11; }
+  .layers { font-size:12px; color:var(--dim); margin-top:8px; }
+  select { background:var(--bg); color:var(--ink); border:1px solid var(--line); border-radius:6px; padding:4px 8px; font:inherit; }
+  .legend { display:flex; gap:14px; font-size:12px; color:var(--dim); margin-top:6px; }
+  .dot { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:4px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Prune a network, watch it think</h1>
+  <p>A 2‑32‑32‑1 MLP trained on two‑moons (2,368 parameters). Slide the sparsity — the smallest-magnitude weights are removed and the network re‑thinks live.</p>
+</header>
+<main>
+  <section class="panel">
+    <h2>Controls</h2>
+    <label>Global sparsity: <span id="spv" class="mono">0%</span></label>
+    <input type="range" id="sp" min="0" max="95" value="0" step="1">
+    <label>Pruning scope</label>
+    <select id="scope">
+      <option value="global">Global (across all layers)</option>
+      <option value="perlayer">Per layer (same fraction each)</option>
+    </select>
+    <div id="perlayerBox" style="display:none">
+      <label>L1 sparsity: <span id="sp1v" class="mono">0%</span></label>
+      <input type="range" id="sp1" min="0" max="100" value="0" step="1">
+      <label>L2 sparsity: <span id="sp2v" class="mono">0%</span></label>
+      <input type="range" id="sp2" min="0" max="100" value="0" step="1">
+      <label>L3 sparsity: <span id="sp3v" class="mono">0%</span></label>
+      <input type="range" id="sp3" min="0" max="100" value="0" step="1">
+    </div>
+    <h2 style="margin-top:16px">Live evaluation (200 test points)</h2>
+    <div class="acc-big" id="acc">—</div>
+    <div class="stat"><span>Accuracy</span><b id="accn">—</b></div>
+    <div class="stat"><span>Mean confidence</span><b id="conf">—</b></div>
+    <div class="stat"><span>Weights kept</span><b id="kept">—</b></div>
+    <div class="stat"><span>Dense fp32 size</span><b>9.5 KB</b></div>
+    <div class="stat"><span>Sparse-format size (idx+val)</span><b id="sparse">—</b></div>
+    <p class="note">Sparse size assumes 32‑bit index + 32‑bit value per kept weight. Unstructured sparsity only pays off with a sparse format — a dense array of zeros saves nothing.</p>
+  </section>
+
+  <section>
+    <div class="panel" style="margin-bottom:16px">
+      <h2>Decision surface (live forward pass)</h2>
+      <canvas id="heat" width="320" height="240"></canvas>
+      <div class="legend"><span><span class="dot" style="background:#60a5fa"></span>class 0</span><span><span class="dot" style="background:#fb7185"></span>class 1</span><span>dots = test points</span></div>
+    </div>
+    <div class="panel">
+      <h2>Network anatomy (gray = pruned)</h2>
+      <canvas id="net" width="640" height="240"></canvas>
+      <div class="layers" id="layers"></div>
+    </div>
+  </section>
+</main>
+
+<script src="data.js"></script>
+<script>
+const D = window.PRUNE_DATA;
+const SIZES = D.sizes, L = SIZES.length - 1;
+const TOTAL = D.weights.reduce((n,W)=>n+W.length*W[0].length,0);
+
+// ---------- forward pass with masks ----------
+function forward(x, masks) {
+  let a = x;
+  for (let l = 0; l < L; l++) {
+    const W = D.weights[l], b = D.biases[l], m = masks && masks[l];
+    const z = [];
+    for (let i = 0; i < W.length; i++) {
+      let s = b[i];
+      for (let j = 0; j < a.length; j++) if (!m || m[i][j]) s += W[i][j]*a[j];
+      z.push(l === L-1 ? 1/(1+Math.exp(-s)) : Math.tanh(s));
+    }
+    a = z;
+  }
+  return a;
+}
+
+// ---------- pruning ----------
+function prune(frac, scope, perLayer) {
+  if (!frac) return null;
+  const masks = D.weights.map(W => W.map(row => row.map(() => 1)));
+  const collect = (ls) => {
+    const all = [];
+    for (const l of ls) D.weights[l].forEach((row,i)=>row.forEach((w,j)=>all.push({l,i,j,a:Math.abs(w)})));
+    all.sort((p,q)=>p.a-q.a);
+    return all;
+  };
+  if (scope === "global") {
+    const all = collect([0,1,2]);
+    for (let n = 0; n < Math.floor(frac*all.length); n++) { const {l,i,j} = all[n]; masks[l][i][j] = 0; }
+  } else {
+    for (let l = 0; l < L; l++) {
+      const all = collect([l]);
+      for (let n = 0; n < Math.floor(perLayer[l]*all.length); n++) { const {i,j} = all[n]; masks[l][i][j] = 0; }
+    }
+  }
+  return masks;
+}
+
+function evaluate(masks) {
+  let ok = 0, conf = 0;
+  for (const {x, y} of D.test) {
+    const p = forward(x, masks)[0];
+    conf += Math.abs(p - 0.5) * 2;
+    if ((p >= 0.5 ? 1 : 0) === y) ok++;
+  }
+  return { acc: ok / D.test.length, conf: conf / D.test.length };
+}
+
+function keptCount(masks) {
+  if (!masks) return TOTAL;
+  let k = 0;
+  masks.forEach(m => m.forEach(row => row.forEach(v => k += v)));
+  return k;
+}
+
+// ---------- heatmap ----------
+const heat = document.getElementById("heat"), hctx = heat.getContext("2d");
+function drawHeat(masks) {
+  const W = heat.width, H = heat.height, img = hctx.createImageData(W, H);
+  const b = D.bounds;
+  for (let py = 0; py < H; py++) for (let px = 0; px < W; px++) {
+    const x = b.x0 + (px/W)*(b.x1-b.x0), y = b.y1 - (py/H)*(b.y1-b.y0);
+    const p = forward([x, y], masks)[0];
+    // blue (class 0) <-> red (class 1), dark near 0.5
+    const t = Math.abs(p - 0.5)*2;
+    const o = (py*W + px)*4;
+    img.data[o]   = p >= 0.5 ? 251*t : 96*t;
+    img.data[o+1] = 113*t;
+    img.data[o+2] = p >= 0.5 ? 133*t : 165*t;
+    img.data[o+3] = 255;
+  }
+  hctx.putImageData(img, 0, 0);
+  // test points
+  for (const {x, y} of D.test) {
+    const px = (x - b.x0)/(b.x1 - b.x0)*W, py = (1 - (y - b.y0)/(b.y1 - b.y0))*H;
+    hctx.beginPath(); hctx.arc(px, py, 3, 0, 7);
+    hctx.fillStyle = y ? "#fb7185" : "#60a5fa";
+    hctx.fill();
+  }
+}
+
+// ---------- network graph ----------
+const net = document.getElementById("net"), nctx = net.getContext("2d");
+function drawNet(masks) {
+  const W = net.width, H = net.height;
+  nctx.clearRect(0, 0, W, H);
+  const pad = 40, colX = l => pad + l*(W-2*pad)/(L);
+  const nodeY = (l, i) => pad/2 + (i+0.5)*(H-pad)/(SIZES[l]);
+  // edges
+  for (let l = 0; l < L; l++) {
+    const out = SIZES[l+1], inn = SIZES[l];
+    for (let i = 0; i < out; i++) for (let j = 0; j < inn; j++) {
+      const w = D.weights[l][i][j];
+      const dead = masks && !masks[l][i][j];
+      nctx.strokeStyle = dead ? "#2a2f3a" : (w >= 0 ? "rgba(96,165,250,0.35)" : "rgba(251,113,133,0.35)");
+      nctx.lineWidth = dead ? 1 : Math.min(3, 0.4 + Math.abs(w)*0.35);
+      nctx.beginPath();
+      nctx.moveTo(colX(l), nodeY(l, j));
+      nctx.lineTo(colX(l+1), nodeY(l+1, i));
+      nctx.stroke();
+    }
+  }
+  // nodes
+  for (let l = 0; l <= L; l++) for (let i = 0; i < SIZES[l]; i++) {
+    nctx.beginPath(); nctx.arc(colX(l), nodeY(l, i), 4, 0, 7);
+    nctx.fillStyle = "#e6e9f0"; nctx.fill();
+  }
+  nctx.fillStyle = "#8b93a5"; nctx.font = "11px system-ui";
+  nctx.fillText("input", colX(0)-12, H-8);
+  nctx.fillText("hidden 32", colX(1)-24, H-8);
+  nctx.fillText("hidden 32", colX(2)-24, H-8);
+  nctx.fillText("out", colX(3)-10, H-8);
+}
+
+// ---------- UI wiring ----------
+const sp = document.getElementById("sp"), spv = document.getElementById("spv");
+const scope = document.getElementById("scope"), perlayerBox = document.getElementById("perlayerBox");
+const sps = [null, document.getElementById("sp1"), document.getElementById("sp2"), document.getElementById("sp3")];
+const spvs = [null, document.getElementById("sp1v"), document.getElementById("sp2v"), document.getElementById("sp3v")];
+sps.forEach((el, i) => { if (el) el.addEventListener("input", render); });
+scope.addEventListener("change", () => { perlayerBox.style.display = scope.value === "perlayer" ? "block" : "none"; render(); });
+
+function currentMasks() {
+  const f = +sp.value / 100;
+  if (scope.value === "global") return prune(f, "global");
+  return prune(1, "perlayer", [0, +sps[1].value/100, +sps[2].value/100, +sps[3].value/100]);
+}
+
+function render() {
+  const f = +sp.value / 100;
+  spv.textContent = Math.round(f*100) + "%";
+  for (let l = 1; l <= 3; l++) { if (sps[l]) spvs[l].textContent = sps[l].value + "%"; }
+  const masks = currentMasks();
+  const { acc, conf } = evaluate(masks);
+  const kept = keptCount(masks);
+  document.getElementById("acc").textContent = (acc*100).toFixed(1) + "%";
+  document.getElementById("acc").style.color = acc > 0.9 ? "var(--acc)" : acc > 0.7 ? "var(--warn)" : "var(--bad)";
+  document.getElementById("accn").textContent = acc.toFixed(3) + "  (dense: " + D.denseAcc.toFixed(3) + ")";
+  document.getElementById("conf").textContent = conf.toFixed(3);
+  document.getElementById("kept").textContent = kept + " / " + TOTAL + " (" + (100*kept/TOTAL).toFixed(0) + "%)";
+  const sparseKB = (kept*8/8192).toFixed(1);
+  document.getElementById("sparse").textContent = sparseKB + " KB";
+  // per-layer breakdown
+  let per = "per layer kept: ";
+  for (let l = 0; l < L; l++) {
+    const tot = D.weights[l].length * D.weights[l][0].length;
+    per += `L${l+1} ${masks ? masks[l].flat().reduce((a,b)=>a+b,0) : tot}/${tot}  `;
+  }
+  document.getElementById("layers").textContent = per;
+  drawHeat(masks);
+  drawNet(masks);
+}
+
+let raf = 0;
+function renderSoon() { if (!raf) raf = requestAnimationFrame(() => { raf = 0; render(); }); }
+sp.addEventListener("input", renderSoon);
+render();
+</script>
+</body>
+</html>

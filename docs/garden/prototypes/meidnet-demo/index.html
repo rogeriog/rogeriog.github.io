@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>meidnet-demo — inverse design, toy edition</title>
+<style>
+  :root { --ink:#2E3440; --accent:#5E81AC; --good:#A3BE8C; --warn:#D08770; }
+  body { font-family: system-ui, sans-serif; color: var(--ink); max-width: 900px;
+         margin: 1rem auto; padding: 0 1rem; background: #ECEFF4; }
+  h1 { font-size: 1.3rem; } h2 { font-size: 1.05rem; margin-top: 1.4rem; }
+  .banner { background:#EBCB8B33; border:1px solid #EBCB8B; padding:.5rem .75rem;
+            border-radius:6px; font-size:.85rem; margin:.8rem 0; }
+  .controls { display:flex; flex-wrap:wrap; gap:1.2rem; align-items:end;
+              background:#fff; padding:.8rem 1rem; border-radius:8px; }
+  .ctl label { display:block; font-size:.8rem; margin-bottom:.2rem; }
+  .ctl input[type=range] { width: 200px; }
+  .ctl .val { font-variant-numeric: tabular-nums; font-weight:600; }
+  button { padding:.5rem 1.1rem; border:0; border-radius:6px; background:var(--accent);
+           color:#fff; font-size:.95rem; cursor:pointer; }
+  button:disabled { opacity:.5; cursor:default; }
+  .cards { display:grid; grid-template-columns: repeat(auto-fill, minmax(260px,1fr));
+           gap:.7rem; margin-top:.7rem; }
+  .card { background:#fff; border-radius:8px; padding:.7rem .9rem; border-left:4px solid var(--good); }
+  .card .f { font-family: ui-monospace, monospace; font-size:.85rem; word-break: break-all; }
+  .card .p { font-size:.85rem; color:#4C566A; margin-top:.25rem; }
+  .card .d { font-size:.75rem; color:var(--warn); }
+  canvas { background:#fff; border-radius:8px; display:block; }
+  .legend { font-size:.78rem; color:#4C566A; margin-top:.3rem; }
+  p, li { font-size:.9rem; line-height:1.45; }
+</style>
+</head>
+<body>
+<h1>meidnet-demo — inverse design in the browser (toy)</h1>
+
+<div class="banner">⚠ Toy model: candidates are <b>mixtures of 11 reference oxides</b>, not new
+compounds. Refractive index mixes by Lorentz–Lorenz, band gap linearly. This proves the
+<b>interaction loop</b> a real MEIDNet-style generative model would replace — not the science.</div>
+
+<p><b>The loop.</b> Set a target property → the browser runs seeded random-restart hill
+climbing over composition space (the "generative heuristic") → candidate mixtures appear
+live, ranked by distance to target, deduplicated for diversity. Watch the scatter: dots
+crawl toward the crosshair.</p>
+
+<h2>Target</h2>
+<div class="controls">
+  <div class="ctl">
+    <label>Target refractive index n <span class="val" id="nval">2.40</span></label>
+    <input type="range" id="tn" min="1.45" max="2.65" step="0.01" value="2.40">
+  </div>
+  <div class="ctl">
+    <label>Target band gap Eg (eV) <span class="val" id="egval">3.40</span></label>
+    <input type="range" id="teg" min="2.5" max="9.5" step="0.1" value="3.4">
+  </div>
+  <div class="ctl">
+    <label>Weight: n vs Eg <span class="val" id="wval">50/50</span></label>
+    <input type="range" id="w" min="0" max="100" step="5" value="50">
+  </div>
+  <button id="run">Design ▶</button>
+  <button id="ti" title="Load TiO2's own properties as target">Hit TiO₂</button>
+</div>
+
+<h2>Candidates</h2>
+<div class="cards" id="cards"></div>
+
+<h2>Property space (Eg vs n)</h2>
+<canvas id="plot" width="860" height="420"></canvas>
+<div class="legend">Labeled points: the 11 reference oxides (the hull corners). Blue dots:
+this run's candidates, colored by distance (green = close). Crosshair: target.</div>
+
+<script src="meidnet.js"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const els = { n: $('tn'), eg: $('teg'), w: $('w') };
+
+function target() {
+  const wN = els.w.value / 100;
+  return { n: +els.n.value, eg: +els.eg.value, wN };
+}
+function refreshLabels() {
+  $('nval').textContent = (+els.n.value).toFixed(2);
+  $('egval').textContent = (+els.eg.value).toFixed(1);
+  $('wval').textContent = els.w.value + '/' + (100 - els.w.value);
+}
+['tn','teg','w'].forEach(id => $(id).addEventListener('input', refreshLabels));
+refreshLabels();
+
+$('ti').addEventListener('click', () => {
+  els.n.value = 2.60; els.eg.value = 3.0; els.w.value = 50;
+  refreshLabels(); run();
+});
+
+// ---- plotting ----
+const cv = $('plot'), ctx = cv.getContext('2d');
+const EG_MIN = 2.0, EG_MAX = 10.0, N_MIN = 1.4, N_MAX = 2.7;
+function X(eg) { return 60 + (eg - EG_MIN) / (EG_MAX - EG_MIN) * (cv.width - 90); }
+function Y(n)  { return cv.height - 50 - (n - N_MIN) / (N_MAX - N_MIN) * (cv.height - 80); }
+
+let dots = []; // current run's candidates
+function draw(t) {
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  // axes
+  ctx.strokeStyle = '#D8DEE9'; ctx.fillStyle = '#4C566A'; ctx.font = '12px system-ui';
+  ctx.beginPath(); ctx.moveTo(X(EG_MIN), Y(N_MIN)); ctx.lineTo(X(EG_MAX), Y(N_MIN));
+  ctx.moveTo(X(EG_MIN), Y(N_MIN)); ctx.lineTo(X(EG_MIN), Y(N_MAX)); ctx.stroke();
+  for (let eg = 3; eg <= 9; eg += 2) { ctx.fillText(eg + ' eV', X(eg) - 12, cv.height - 28); }
+  for (let n = 1.5; n <= 2.5; n += 0.5) { ctx.fillText(n.toFixed(1), 18, Y(n) + 4); }
+  // reference oxides
+  ctx.fillStyle = '#434C5E'; ctx.font = '11px ui-monospace';
+  for (const o of meidnet.OXIDES) {
+    ctx.beginPath(); ctx.arc(X(o.eg), Y(o.n), 4, 0, 7); ctx.fill();
+    ctx.fillText(o.name, X(o.eg) + 6, Y(o.n) - 5);
+  }
+  // candidates
+  for (const c of dots) {
+    const heat = Math.min(1, c.d * 2.5); // 0=close(green) 1=far(orange)
+    ctx.fillStyle = `rgb(${163 + heat * 45},${190 - heat * 120},${140 - heat * 70})`;
+    ctx.beginPath(); ctx.arc(X(c.props.eg), Y(c.props.n), 3.5, 0, 7); ctx.fill();
+  }
+  // target crosshair
+  if (t) {
+    ctx.strokeStyle = '#BF616A'; ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(X(t.eg) - 9, Y(t.n)); ctx.lineTo(X(t.eg) + 9, Y(t.n));
+    ctx.moveTo(X(t.eg), Y(t.n) - 9); ctx.lineTo(X(t.eg), Y(t.n) + 9);
+    ctx.stroke(); ctx.lineWidth = 1;
+  }
+}
+
+// ---- candidate cards ----
+function renderCards(top) {
+  $('cards').innerHTML = top.map((c, i) => `
+    <div class="card">
+      <div class="f">${i === 0 ? '★ ' : ''}${meidnet.formula(c.f)}</div>
+      <div class="p">n = ${c.props.n.toFixed(2)} · Eg = ${c.props.eg.toFixed(1)} eV</div>
+      <div class="d">distance to target: ${c.d.toFixed(3)}</div>
+    </div>`).join('') || '<p>Press “Design ▶”.</p>';
+}
+
+// ---- run ----
+let running = false;
+function run() {
+  if (running) return;
+  running = true; $('run').disabled = true;
+  const t = target();
+  dots = [];
+  meidnet.createRunner(t,
+    (prog, final) => {
+      if (prog) {
+        dots = prog.all.slice(0, 400);
+        renderCards(prog.top); draw(t);
+        $('run').textContent = `Designing… ${prog.done}/${prog.total}`;
+      } else {
+        dots = final.all.slice(0, 400);
+        renderCards(final.top); draw(t);
+        $('run').textContent = 'Design ▶'; $('run').disabled = false; running = false;
+      }
+    },
+    { seed: 2943, restarts: 60, itersPerRestart: 400, topK: 5, minSep: 0.08, batch: 6 });
+}
+$('run').addEventListener('click', run);
+
+// initial paint
+draw(target());
+renderCards([]);
+</script>
+</body>
+</html>

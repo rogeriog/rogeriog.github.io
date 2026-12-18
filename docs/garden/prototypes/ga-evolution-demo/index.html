@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Watching a genetic algorithm pick a model — prototype</title>
+<style>
+  :root {
+    --bg: #0e1116; --panel: #161b22; --edge: #2a313c;
+    --text: #d8dee6; --dim: #8a94a3; --accent: #4cc38a; --accent2: #d29922; --bad: #e5534b;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { background: var(--bg); color: var(--text); margin: 0; padding: 24px; max-width: 1100px; margin-inline: auto; }
+  h1 { font-size: 1.25rem; margin: 0 0 4px; }
+  .sub { color: var(--dim); font-size: 0.85rem; margin-bottom: 20px; line-height: 1.5; }
+  .row { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; }
+  button, select {
+    background: var(--panel); color: var(--text); border: 1px solid var(--edge);
+    border-radius: 6px; padding: 6px 12px; font: inherit; cursor: pointer;
+  }
+  button.primary { border-color: var(--accent); color: var(--accent); }
+  label.ctl { color: var(--dim); font-size: 0.8rem; display: inline-flex; gap: 6px; align-items: center; }
+  input[type=range] { accent-color: var(--accent); width: 120px; }
+  .stats { font-size: 0.85rem; color: var(--dim); }
+  .stats b { color: var(--text); }
+  canvas { background: var(--panel); border: 1px solid var(--edge); border-radius: 8px; width: 100%; }
+  h2 { font-size: 0.95rem; margin: 24px 0 8px; color: var(--dim); font-weight: 600; }
+  #pop { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+  .cell {
+    background: var(--panel); border: 1px solid var(--edge); border-radius: 6px;
+    padding: 8px; font-size: 0.7rem; line-height: 1.5; position: relative;
+  }
+  .cell .fit { font-size: 0.85rem; font-weight: 700; }
+  .cell .tag { position: absolute; top: 6px; right: 8px; font-size: 0.65rem; color: var(--dim); }
+  .cell.best { border-color: var(--accent); }
+  .strip { display: flex; gap: 8px; flex-wrap: wrap; }
+  .gene {
+    background: var(--panel); border: 1px solid var(--edge); border-radius: 6px;
+    padding: 6px 10px; font-size: 0.75rem;
+  }
+  .gene b { color: var(--accent2); }
+  .gene span { color: var(--dim); display: block; font-size: 0.65rem; }
+  .note { color: var(--dim); font-size: 0.75rem; margin-top: 20px; line-height: 1.6; }
+</style>
+</head>
+<body>
+<h1>Watching a genetic algorithm pick a model</h1>
+<div class="sub">
+  Prototype for the MODNet-in-a-nutshell GA section. A population of
+  hyperparameter "genomes" — activation, loss, width, learning rate, batch size,
+  regularization — is trained and scored on a small noisy-sine regression task
+  (64 train / 32 validation points). Elitism keeps the best; tournament
+  selection, uniform crossover, and single-gene resampling mutation breed the
+  rest. Same gene vocabulary as <code>Individual</code> in modnet-pt /
+  upstream <code>fit_genetic.py</code>, scaled down so it runs in your browser.
+</div>
+
+<div class="row">
+  <button id="play" class="primary">▶ Run</button>
+  <button id="step1">Step 1 gen</button>
+  <button id="step10">Step 10</button>
+  <button id="reset">Reset</button>
+  <label class="ctl">mutation rate <input type="range" id="mut" min="0" max="100" value="80"> <span id="mutv">0.8</span></label>
+  <label class="ctl">elites <select id="elites"><option>1</option><option selected>2</option><option>4</option><option>8</option></select></label>
+  <span class="stats">gen <b id="gen">0</b> · best <b id="best">—</b> · mean <b id="mean">—</b></span>
+</div>
+
+<canvas id="chart" width="1050" height="260"></canvas>
+
+<h2>Population (sorted by validation loss)</h2>
+<div id="pop"></div>
+
+<h2>Best genome</h2>
+<div class="strip" id="strip"></div>
+
+<div class="note">
+  <b>What to watch:</b> the mean (amber line) drops long before the best
+  (green line) plateaus — the population <i>consensus</i> discovers the
+  learnable region (bigger nets, small batches, mse) even when a single elite
+  got lucky early. Try elites=0: without them, good genomes get diluted and the
+  curve jitters. Try mutation=0: the search stalls at whatever the initial
+  lottery produced. That trade — exploration vs exploitation, with no gradient
+  through hyperparameters at all — is exactly what MODNet's <code>FitGenetic</code>
+  automates on real small-data problems.
+</div>
+
+<script src="ga.js"></script>
+<script>
+(function () {
+  "use strict";
+  let ga = null, playing = false, timer = null;
+
+  const $ = (id) => document.getElementById(id);
+  const chart = $("chart"), ctx = chart.getContext("2d");
+
+  function reset() {
+    ga = GADemo.createGA({
+      seed: 42,
+      popSize: 24,
+      epochs: 150,
+      mutRate: Number($("mut").value) / 100,
+      elites: Number($("elites").value),
+    });
+    $("gen").textContent = "0";
+    $("best").textContent = "—";
+    $("mean").textContent = "—";
+    drawChart(); renderPop();
+  }
+
+  function doStep(n) {
+    let last;
+    for (let i = 0; i < n; i++) last = ga.step();
+    $("gen").textContent = String(ga.generation);
+    $("best").textContent = last.best.toFixed(4);
+    $("mean").textContent = last.mean.toFixed(4);
+    drawChart(); renderPop();
+  }
+
+  function colorFor(v, lo, hi) {
+    // green (good) -> red (bad)
+    const t = hi === lo ? 0 : (v - lo) / (hi - lo);
+    const r = Math.round(0x4c + t * (0xe5 - 0x4c));
+    const g = Math.round(0xc3 - t * (0xc3 - 0x53));
+    const b = Math.round(0x8a - t * (0x8a - 0x4b));
+    return `rgb(${r},${g},${b})`;
+  }
+
+  function renderPop() {
+    const pop = ga.population.slice().sort((a, b) =>
+      (a.fitness ?? 1e9) - (b.fitness ?? 1e9));
+    const evald = pop.filter((g) => g.fitness !== null);
+    const lo = evald.length ? Math.min(...evald.map((g) => g.fitness)) : 0;
+    const hi = evald.length ? Math.max(...evald.map((g) => g.fitness)) : 1;
+    $("pop").innerHTML = pop.map((g, i) => {
+      const c = g.fitness === null ? "var(--dim)" : colorFor(g.fitness, lo, hi);
+      const best = i === 0 && g.fitness !== null ? " best" : "";
+      const tag = i < ga.opts.elites ? "ELITE" : (i === pop.length - 1 ? "" : "");
+      return `<div class="cell${best}">
+        <span class="tag">${tag}</span>
+        <span class="fit" style="color:${c}">${g.fitness === null ? "untrained" : g.fitness.toFixed(4)}</span><br>
+        act=${g.act} · loss=${g.loss}<br>
+        w=${g.width} · lr=${g.lr}<br>
+        batch=${g.batch} · wd=${g.wdecay}
+      </div>`;
+    }).join("");
+    const b = pop[0];
+    $("strip").innerHTML = [
+      ["activation", b.act], ["loss", b.loss], ["hidden width", b.width],
+      ["learning rate", b.lr], ["batch size", b.batch], ["weight decay", b.wdecay],
+    ].map(([k, v]) => `<div class="gene"><span>${k}</span><b>${v}</b></div>`).join("");
+  }
+
+  function drawChart() {
+    const W = chart.width, H = chart.height, pad = 34;
+    ctx.clearRect(0, 0, W, H);
+    const h = ga.history;
+    if (!h.length) {
+      ctx.fillStyle = "#8a94a3"; ctx.font = "13px monospace";
+      ctx.fillText("press Run — each generation trains every genome from scratch", pad, H / 2);
+      return;
+    }
+    const vals = h.flatMap((d) => [d.best, d.mean, d.worst]);
+    const hi = Math.max(...vals), lo = Math.min(...vals);
+    const span = Math.max(hi - lo, 1e-9);
+    const x = (i) => pad + (i / Math.max(h.length - 1, 1)) * (W - pad - 12);
+    const y = (v) => H - pad - ((v - lo) / span) * (H - pad - 16);
+    // axes
+    ctx.strokeStyle = "#2a313c"; ctx.fillStyle = "#8a94a3"; ctx.font = "11px monospace";
+    ctx.beginPath(); ctx.moveTo(pad, 8); ctx.lineTo(pad, H - pad); ctx.lineTo(W - 12, H - pad); ctx.stroke();
+    for (let k = 0; k <= 4; k++) {
+      const v = lo + (span * k) / 4;
+      ctx.fillText(v.toFixed(3), 2, y(v) + 4);
+    }
+    ctx.fillText("generations →", W - 110, H - 8);
+    function line(key, color) {
+      ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.beginPath();
+      h.forEach((d, i) => (i ? ctx.lineTo : ctx.moveTo).call(ctx, x(i), y(d[key])));
+      ctx.stroke();
+    }
+    line("worst", "#4a5568");
+    line("mean", "#d29922");
+    line("best", "#4cc38a");
+    ctx.fillStyle = "#8a94a3";
+    ctx.fillText("best", pad + 8, 14);
+    ctx.fillStyle = "#d29922";
+    ctx.fillText("mean", pad + 52, 14);
+    ctx.fillStyle = "#4a5568";
+    ctx.fillText("worst", pad + 100, 14);
+  }
+
+  $("play").onclick = () => {
+    playing = !playing;
+    $("play").textContent = playing ? "⏸ Pause" : "▶ Run";
+    if (playing) {
+      timer = setInterval(() => {
+        doStep(1);
+        if (ga.generation >= 60) $("play").click(); // stop after 60 gens
+      }, 30);
+    } else clearInterval(timer);
+  };
+  $("step1").onclick = () => doStep(1);
+  $("step10").onclick = () => doStep(10);
+  $("reset").onclick = () => { if (playing) $("play").click(); reset(); };
+  $("mut").oninput = () => {
+    $("mutv").textContent = (Number($("mut").value) / 100).toFixed(2);
+  };
+  $("elites").onchange = () => { if (playing) $("play").click(); reset(); };
+
+  reset();
+})();
+</script>
+</body>
+</html>

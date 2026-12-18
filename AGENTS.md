@@ -36,9 +36,11 @@ All published files live under `docs/` — the Jekyll build is skipped via `docs
   `docs/garden/posts.json`
   (`{slug,title,date,summary,tags[],source_url,x_url,url?,logo?,draft?}` —
   `source_url`/`x_url` may be `""`). `"draft": true` marks a post awaiting
-  Rogério's review: it renders on `/garden/` pinned at the top with a DRAFT
+  Rogério's review: it renders on `/garden/` sorted last with a DRAFT
   badge, but is excluded from the main-page garden strip (a horizontal scroll
-  of approved posts). When a post needs his review, ALWAYS send him the
+  of approved posts). Prototypes (from `prototype-forge`) ship the same way
+  under `docs/garden/prototypes/<slug>/` with a `prototype` tag. When a post
+  needs his review, ALWAYS send him the
   clickable URL (e.g. `rogeriog.github.io/garden/<slug>/`) — never ask him to
   hunt for it. Approval = remove the `draft` flag. The damselfly branding
   (`assets/garden-damselfly.jpg`) belongs to the garden only — never use it as

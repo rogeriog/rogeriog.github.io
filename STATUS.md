@@ -1,14 +1,17 @@
 # STATUS — rogeriog.github.io
 
 - **Phase:** live production site (`main` is production; published root is `docs/`)
-- **Live:** single-page CV-based site + digital garden. Approved posts
-  (7 + ai-research-kit) show on the main page as a horizontal scroll strip;
-  `/garden/` shows the full grid with drafts pinned on top, DRAFT-badged
-  (`"draft": true` in `docs/garden/posts.json`).
-- **Drafts (in posts.json, awaiting review):** modnet-nutshell (2026-11-07,
-  blocked on `research/data/*.json`), mattervial-encoders ℓ-MM/ℓ-OFM deep-dive
-  (2026-11-12), openclaw-fleet (2026-12-18 — explains the agent fleet; fused
-  into the site project card, replacing the separate fleet + SOAP cards).
+- **Live:** single-page CV-based site + digital garden. Approved posts show
+  on the main page as a horizontal scroll strip; `/garden/` shows the full
+  grid with drafts sorted last, DRAFT-badged (`"draft": true` in
+  `docs/garden/posts.json`).
+- **Approved 2026-12-18 by Rogério (draft flag removed):** modnet-nutshell,
+  openclaw-fleet.
+- **Drafts (awaiting review):** mattervial-encoders ℓ-MM/ℓ-OFM deep-dive
+  (2026-11-12), + prototypes ga-evolution-demo / nn-pruning-demo /
+  meidnet-demo copied from `_prototypes/` into `docs/garden/prototypes/`
+  (2026-12-18 — prototypes now ship as garden drafts; `prototype-forge`
+  prompt updated to push drafts + send the link).
 - **Removed (2026-12-18):** `projects.json` cards "Interactive SOAP explainer"
   (lives in the garden only) and "OpenClaw agent fleet" (fused into the
   rogeriog.github.io card → links to the fleet post).
