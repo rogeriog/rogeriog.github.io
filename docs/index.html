@@ -166,8 +166,8 @@
 
         /* ── GARDEN PREVIEW — horizontal scroll strip ── */
         .hscroll { display:flex; gap:22px; overflow-x:auto; padding-bottom:14px;
-            scroll-snap-type:x proximity; -webkit-overflow-scrolling:touch; }
-        .hscroll .card { flex:0 0 300px; scroll-snap-align:start; }
+            -webkit-overflow-scrolling:touch; overscroll-behavior-x:contain; }
+        .hscroll .card { flex:0 0 300px; }
         .hscroll::-webkit-scrollbar { height:8px; }
         .hscroll::-webkit-scrollbar-track { background:var(--bg-1); border-radius:4px; }
         .hscroll::-webkit-scrollbar-thumb { background:var(--bg-2); border-radius:4px; }
