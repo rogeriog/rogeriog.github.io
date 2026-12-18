@@ -23,12 +23,14 @@
       "venue": "npj Computational Materials (2026)",
       "url": "https://doi.org/10.1038/s41524-026-02153-3",
       "code": "https://github.com/ABnano/MEIDNet",
-      "explainer": "./garden/meidnet/"
+      "explainer": "./garden/meidnet/",
+      "flag": "Second author"
     },
     {
       "match": "Toward automated discovery with generative models",
       "venue": "Cell Reports Physical Science 7 (10), 2026",
-      "preprint": "https://arxiv.org/abs/2606.02507"
+      "preprint": "https://arxiv.org/abs/2606.02507",
+      "flag": "Second author"
     },
     {
       "match": "Lead-free cesium antimony halide perovskites",

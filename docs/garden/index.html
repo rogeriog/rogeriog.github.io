@@ -75,7 +75,8 @@
             background:var(--gold); border-radius:8px; padding:4px 12px; }
         .post-card.draft h2 { padding-right:88px; }
         /* ── DRAFTS — horizontal scroll strip under the playbooks ── */
-        .drafts-section { margin-top:64px; }
+        .filter-chip.chip-draft { margin-left:auto; border-style:dashed; color:var(--gold); }
+        .filter-chip.chip-draft:hover, .filter-chip.chip-draft.on { border-color:var(--gold); color:var(--gold); }
         .hscroll { display:flex; gap:18px; overflow-x:auto; padding-bottom:14px;
             scroll-snap-type:x mandatory; -webkit-overflow-scrolling:touch; }
         .hscroll .post-card { flex:0 0 320px; scroll-snap-align:start; }
@@ -146,12 +147,6 @@
            how they should treat the cluster, the repos, and this site.</p>
         <div class="agent-skills" id="agentSkills"><p class="empty">Loading…</p></div>
     </div>
-    <div class="drafts-section" id="draftsSection" hidden>
-        <h2 class="pb-title">Drafts — awaiting review</h2>
-        <p class="pb-sub">Posts and prototypes the agents have written but I haven't
-           approved yet. They stay off the public page until reviewed (this strip is only shown with ?drafts).</p>
-        <div class="hscroll" id="draftList"></div>
-    </div>
 </main>
 <footer>
     <p>&copy; <span id="yr"></span> Rogério Gouvêa · <a href="../">rogeriog.github.io</a> · <a href="https://github.com/rogeriog/rogeriog.github.io">source</a></p>
@@ -166,7 +161,8 @@
             const posts = all.filter(p => !p.draft).sort((a,b) => b.date.localeCompare(a.date));
             const drafts = all.filter(p => p.draft).sort((a,b) => b.date.localeCompare(a.date));
             const card = p => `
-                <a class="post-card" href="${p.url || './' + p.slug + '.html'}">
+                <a class="post-card${p.draft ? ' draft' : ''}" href="${p.url || './' + p.slug + '.html'}">
+                    ${p.draft ? '<span class="draft-badge">DRAFT</span>' : ''}
                     ${p.logo ? `<img class="post-logo" src="${p.logo}" alt="${p.title} logo" loading="lazy">` : ''}
                     <div class="post-meta">
                         <span>${p.date}</span>
@@ -180,33 +176,19 @@
                     </div>
                 </a>`;
             const draw = tag => {
-                const shown = tag ? posts.filter(p => (p.tags||[]).includes(tag)) : posts;
-                list.innerHTML = shown.length ? shown.map(card).join('') : '<p class="empty">Nothing planted yet.</p>';
+                const shown = tag === 'drafts' ? drafts : tag ? posts.filter(p => (p.tags||[]).includes(tag)) : posts;
+                list.innerHTML = (tag === 'drafts' ? '<p class="empty" style="grid-column:1/-1;padding:0 0 8px;text-align:left">Work in progress — not yet reviewed.</p>' : '') + (shown.length ? shown.map(card).join('') : '<p class="empty">Nothing planted yet.</p>');
                 document.querySelectorAll('.filter-chip').forEach(c => c.classList.toggle('on', c.dataset.tag === (tag || '')));
             };
             const counts = {};
             posts.forEach(p => (p.tags||[]).forEach(t => counts[t] = (counts[t]||0) + 1));
             const tags = Object.keys(counts).filter(t => counts[t] > 1).sort((a,b) => counts[b]-counts[a]);
-            if (tags.length) {
+            if (tags.length || drafts.length) {
                 const fb = document.getElementById('filters'); fb.hidden = false;
-                fb.innerHTML = ['', ...tags].map(t => `<button class="filter-chip" type="button" data-tag="${t}">${t || 'all'}</button>`).join('');
+                fb.innerHTML = ['', ...tags, ...(drafts.length ? ['drafts'] : [])].map(t => `<button class="filter-chip${t === 'drafts' ? ' chip-draft' : ''}" type="button" data-tag="${t}">${t || 'all'}</button>`).join('');
                 fb.addEventListener('click', e => { if (e.target.dataset && e.target.dataset.tag !== undefined) draw(e.target.dataset.tag); });
             }
             draw('');
-            if (drafts.length && new URLSearchParams(location.search).has('drafts')) {
-                document.getElementById('draftsSection').hidden = false;
-                document.getElementById('draftList').innerHTML = drafts.map(p => `
-                    <a class="post-card draft" href="${p.url || './' + p.slug + '.html'}">
-                        <span class="draft-badge">DRAFT</span>
-                        ${p.logo ? `<img class="post-logo" src="${p.logo}" alt="${p.title} logo" loading="lazy">` : ''}
-                        <div class="post-meta">
-                            <span>${p.date}</span>
-                            ${(p.tags||[]).map(t => `<span class="tag">${t}</span>`).join('')}
-                        </div>
-                        <h2>${p.title}</h2>
-                        <p class="summary">${p.summary}</p>
-                    </a>`).join('');
-            }
         })
         .catch(() => { document.getElementById('postList').innerHTML = '<p class="empty">Could not load posts.</p>'; });
 
