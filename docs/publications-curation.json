@@ -35,7 +35,8 @@
       "flag": "First author"
     },
     {
-      "match": "Doping effects on the optoelectronic properties"
+      "match": "Doping effects on the optoelectronic properties",
+      "flag": "Shared first author"
     },
     {
       "match": "Optimizing the synthesis parameters of double perovskites"
