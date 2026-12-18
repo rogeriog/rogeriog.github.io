@@ -74,6 +74,14 @@
             font-size:.78rem; font-weight:700; letter-spacing:.14em; color:#0d0705;
             background:var(--gold); border-radius:8px; padding:4px 12px; }
         .post-card.draft h2 { padding-right:88px; }
+        /* ── DRAFTS — horizontal scroll strip under the playbooks ── */
+        .drafts-section { margin-top:64px; }
+        .hscroll { display:flex; gap:18px; overflow-x:auto; padding-bottom:14px;
+            scroll-snap-type:x mandatory; -webkit-overflow-scrolling:touch; }
+        .hscroll .post-card { flex:0 0 320px; scroll-snap-align:start; }
+        .hscroll::-webkit-scrollbar { height:8px; }
+        .hscroll::-webkit-scrollbar-track { background:var(--bg-1); border-radius:4px; }
+        .hscroll::-webkit-scrollbar-thumb { background:var(--bg-2); border-radius:4px; }
         footer { text-align:center; padding:36px 6vw; color:var(--text-dim); font-size:.8rem;
             border-top:1px solid var(--border); }
         footer a { color:var(--text-dim); }
@@ -134,6 +142,12 @@
            how they should treat the cluster, the repos, and this site.</p>
         <div class="agent-skills" id="agentSkills"><p class="empty">Loading…</p></div>
     </div>
+    <div class="drafts-section" id="draftsSection" hidden>
+        <h2 class="pb-title">Drafts — awaiting review</h2>
+        <p class="pb-sub">Posts and prototypes the agents have written but I haven't
+           approved yet. They stay off the main page until reviewed.</p>
+        <div class="hscroll" id="draftList"></div>
+    </div>
 </main>
 <footer>
     <p>&copy; <span id="yr"></span> Rogério Gouvêa · <a href="../">rogeriog.github.io</a> · <a href="https://github.com/rogeriog/rogeriog.github.io">source</a></p>
@@ -144,12 +158,12 @@
         .then(r => r.json())
         .then(data => {
             const list = document.getElementById('postList');
-            const posts = (data.posts || []).slice().sort((a,b) =>
-                (a.draft?1:0)-(b.draft?1:0) || b.date.localeCompare(a.date));
-            if (!posts.length) { list.innerHTML = '<p class="empty">Nothing planted yet.</p>'; return; }
-            list.innerHTML = posts.map(p => `
-                <a class="post-card${p.draft ? ' draft' : ''}" href="${p.url || './' + p.slug + '.html'}">
-                    ${p.draft ? '<span class="draft-badge">DRAFT</span>' : ''}
+            const all = data.posts || [];
+            const posts = all.filter(p => !p.draft).sort((a,b) => b.date.localeCompare(a.date));
+            const drafts = all.filter(p => p.draft).sort((a,b) => b.date.localeCompare(a.date));
+            if (!posts.length) { list.innerHTML = '<p class="empty">Nothing planted yet.</p>'; }
+            else list.innerHTML = posts.map(p => `
+                <a class="post-card" href="${p.url || './' + p.slug + '.html'}">
                     ${p.logo ? `<img class="post-logo" src="${p.logo}" alt="${p.title} logo" loading="lazy">` : ''}
                     <div class="post-meta">
                         <span>${p.date}</span>
@@ -162,6 +176,20 @@
                         ${p.x_url ? `<span><i class="fab fa-x-twitter"></i> discussed on X</span>` : ''}
                     </div>
                 </a>`).join('');
+            if (drafts.length) {
+                document.getElementById('draftsSection').hidden = false;
+                document.getElementById('draftList').innerHTML = drafts.map(p => `
+                    <a class="post-card draft" href="${p.url || './' + p.slug + '.html'}">
+                        <span class="draft-badge">DRAFT</span>
+                        ${p.logo ? `<img class="post-logo" src="${p.logo}" alt="${p.title} logo" loading="lazy">` : ''}
+                        <div class="post-meta">
+                            <span>${p.date}</span>
+                            ${(p.tags||[]).map(t => `<span class="tag">${t}</span>`).join('')}
+                        </div>
+                        <h2>${p.title}</h2>
+                        <p class="summary">${p.summary}</p>
+                    </a>`).join('');
+            }
         })
         .catch(() => { document.getElementById('postList').innerHTML = '<p class="empty">Could not load posts.</p>'; });
 

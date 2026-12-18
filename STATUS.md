@@ -2,9 +2,9 @@
 
 - **Phase:** live production site (`main` is production; published root is `docs/`)
 - **Live:** single-page CV-based site + digital garden. Approved posts show
-  on the main page as a horizontal scroll strip; `/garden/` shows the full
-  grid with drafts sorted last, DRAFT-badged (`"draft": true` in
-  `docs/garden/posts.json`).
+  on the main page as a horizontal scroll strip; `/garden/` shows the
+  approved grid, plus a "Drafts — awaiting review" horizontal strip at the
+  bottom, DRAFT-badged (`"draft": true` in `docs/garden/posts.json`).
 - **Approved 2026-12-18 by Rogério (draft flag removed):** modnet-nutshell,
   openclaw-fleet.
 - **Drafts (awaiting review):** mattervial-encoders ℓ-MM/ℓ-OFM deep-dive
