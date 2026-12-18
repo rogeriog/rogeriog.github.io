@@ -21,7 +21,6 @@ outside `docs/` is tooling.
 | `docs/assets/` | Images (damselfly mascot, memoji avatar, profile photo) |
 | `update_scholar.py` | Fetches citations/publications from Google Scholar |
 | `.github/workflows/update-scholar.yml` | Daily cron that regenerates `docs/publications.json` |
-| `garden/` | Salvaged learning notes — seed of a future digital-garden section |
 
 ## Editing model
 
