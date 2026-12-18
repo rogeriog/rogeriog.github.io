@@ -145,7 +145,7 @@
         .then(data => {
             const list = document.getElementById('postList');
             const posts = (data.posts || []).slice().sort((a,b) =>
-                (b.draft?1:0)-(a.draft?1:0) || b.date.localeCompare(a.date));
+                (a.draft?1:0)-(b.draft?1:0) || b.date.localeCompare(a.date));
             if (!posts.length) { list.innerHTML = '<p class="empty">Nothing planted yet.</p>'; return; }
             list.innerHTML = posts.map(p => `
                 <a class="post-card${p.draft ? ' draft' : ''}" href="${p.url || './' + p.slug + '.html'}">

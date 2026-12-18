@@ -135,7 +135,7 @@
       "source_url": "",
       "x_url": "",
       "url": "./modnet-nutshell/",
-      "draft": true
+      "draft": false
     },
     {
       "slug": "mattervial-encoders",
@@ -165,7 +165,7 @@
       "source_url": "",
       "x_url": "",
       "url": "./openclaw-fleet/",
-      "draft": true
+      "draft": false
     }
   ]
 }
