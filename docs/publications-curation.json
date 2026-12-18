@@ -1,0 +1,51 @@
+{
+  "_comment": "Hand-curated display layer for publications.json (which is machine-owned). 'match' = substring of the Scholar title (case/punctuation-insensitive). Order = display order. Add url/venue/preprint/code/explainer/flag as needed; 'hide' drops duplicates.",
+  "featured": [
+    {
+      "match": "Combining feature-based approaches with graph neural networks",
+      "flag": "First author",
+      "venue": "npj Computational Materials (2026)",
+      "url": "https://doi.org/10.1038/s41524-025-01938-2",
+      "preprint": "https://arxiv.org/abs/2509.03547",
+      "code": "https://github.com/rogeriog/MatterVial",
+      "explainer": "./garden/mattervial/"
+    },
+    {
+      "match": "VibroML: an automated toolkit",
+      "flag": "First author",
+      "venue": "arXiv preprint, 2026",
+      "url": "https://arxiv.org/abs/2604.27685",
+      "code": "https://github.com/rogeriog/VibroML",
+      "explainer": "./garden/vibroml/"
+    },
+    {
+      "match": "MEIDNet: Multimodal generative AI",
+      "venue": "npj Computational Materials (2026)",
+      "url": "https://doi.org/10.1038/s41524-026-02153-3",
+      "code": "https://github.com/ABnano/MEIDNet",
+      "explainer": "./garden/meidnet/"
+    },
+    {
+      "match": "Toward automated discovery with generative models",
+      "venue": "Cell Reports Physical Science 7 (10), 2026",
+      "preprint": "https://arxiv.org/abs/2606.02507"
+    },
+    {
+      "match": "Lead-free cesium antimony halide perovskites",
+      "flag": "First author"
+    },
+    {
+      "match": "Doping effects on the optoelectronic properties"
+    },
+    {
+      "match": "Optimizing the synthesis parameters of double perovskites"
+    },
+    {
+      "match": "Evolutionary design algorithm for optimal light trapping",
+      "flag": "First author"
+    }
+  ],
+  "hide": [
+    "Towards Automated Discovery: A Review of Generative Models"
+  ]
+}

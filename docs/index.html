@@ -3,9 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Rogério Gouvêa | Computational Materials Scientist</title>
-    <meta name="description" content="Rogério Gouvêa — computational materials scientist building machine learning, automation, and software for science and industry. Publications, projects, and research.">
+    <title>Rogério Gouvêa | Machine Learning for Scientific Discovery</title>
+    <meta name="description" content="Rogério Gouvêa — machine learning, atomistic models and autonomous workflows for materials discovery. Interactive explainers, open-source tools and publications.">
     <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+    <link rel="canonical" href="https://rogeriog.github.io/">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Rogério Gouvêa — Machine learning for scientific discovery">
+    <meta property="og:description" content="Machine learning, atomistic models and autonomous workflows for materials discovery. Interactive explainers, open-source tools and publications.">
+    <meta property="og:url" content="https://rogeriog.github.io/">
+    <meta property="og:image" content="https://rogeriog.github.io/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://rogeriog.github.io/assets/og.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
@@ -18,7 +26,7 @@
             --secondary:#5a6cff; --secondary-dim:rgba(90,108,255,.14);
             --teal:#45d6ff; --teal-dim:rgba(69,214,255,.14);
             --gold:#e8a05a; --green:#63e6a4;
-            --text:#eee9ee; --text-muted:#a79ba6; --text-dim:#6e5f6e;
+            --text:#eee9ee; --text-muted:#a79ba6; --text-dim:#8f8190;
             --border:rgba(214,160,180,.10);
             --card-bg:rgba(22,14,22,.72);
             --radius:18px; --radius-sm:11px;
@@ -228,6 +236,45 @@
         .contact-link small { display:block; color:var(--text-dim); font-size:.72rem; }
         .contact-link span { font-size:.88rem; }
 
+        /* ── RESEARCH THEMES ── */
+        .theme-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:18px; margin-top:34px; }
+        .theme { background:var(--card-bg); border:1px solid var(--border); border-radius:var(--radius);
+            padding:22px; display:flex; flex-direction:column; gap:8px; transition:var(--transition); }
+        .theme:hover { border-color:rgba(255,61,90,.32); transform:translateY(-3px); }
+        .theme i { color:var(--teal); font-size:1.1rem; }
+        .theme h3 { font-size:1rem; }
+        .theme p { color:var(--text-muted); font-size:.86rem; flex:1; }
+        .theme a { color:var(--primary); font-size:.8rem; text-decoration:none; }
+        .theme a:hover { text-decoration:underline; }
+        .sub-head { font-family:'Space Grotesk'; font-size:.8rem; color:var(--teal); text-transform:uppercase;
+            letter-spacing:.06em; margin:44px 0 6px; }
+
+        /* ── PROJECTS: featured vs more ── */
+        .more-grid { grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); }
+        .card.compact { padding:20px; }
+        .card.compact p { font-size:.84rem; }
+
+        /* ── TIMELINE ── */
+        .timeline { list-style:none; margin-top:22px; border-left:1px solid var(--border); padding-left:20px; }
+        .timeline li { position:relative; margin-bottom:14px; font-size:.88rem; color:var(--text-muted); }
+        .timeline li::before { content:''; position:absolute; left:-25px; top:.55em; width:9px; height:9px;
+            border-radius:50%; background:var(--primary); }
+        .timeline strong { color:var(--text); display:block; font-weight:600; }
+
+        /* ── SKILLS note ── */
+        .skill-note { color:var(--text-dim); font-size:.78rem; margin:-4px 0 12px; }
+
+        /* ── PUBLICATIONS ── */
+        .pub-flag { display:inline-block; font-size:.66rem; letter-spacing:.06em; text-transform:uppercase;
+            color:var(--primary); border:1px solid rgba(255,61,90,.35); border-radius:10px; padding:1px 8px; margin-left:8px; vertical-align:middle; }
+        .pub-links { margin-top:5px; display:flex; gap:12px; font-size:.78rem; }
+        .pub-links a { color:var(--teal); text-decoration:none; }
+        .pub-links a:hover { text-decoration:underline; }
+        details.pub-more { margin-top:18px; }
+        details.pub-more summary { cursor:pointer; color:var(--text-muted); font-size:.88rem; padding:10px 0; }
+        details.pub-more summary:hover { color:var(--primary); }
+        .pub-note { color:var(--text-dim); font-size:.78rem; margin-top:6px; }
+
         footer { text-align:center; padding:36px 6vw; color:var(--text-dim); font-size:.8rem;
             border-top:1px solid var(--border); }
         footer a { color:var(--text-dim); }
@@ -260,32 +307,28 @@
                 <div class="identity-divider"></div>
                 <div class="identity-pill ml"><i class="fas fa-brain"></i> Machine Learning</div>
             </div>
-            <div class="mission-tag"><i class="fas fa-infinity"></i> Turning hard scientific problems into working systems</div>
+            <div class="mission-tag"><i class="fas fa-infinity"></i> Learning systems that make scientific discovery faster and more reliable</div>
             <h1 class="hero-name">Rogério <span class="highlight">Gouvêa</span></h1>
-            <p class="hero-subtitle">Materials Science · Machine Learning · Scientific Automation · Software</p>
+            <p class="hero-subtitle">Machine learning for scientific discovery — from atomistic models to autonomous workflows</p>
             <p class="hero-affiliation">
                 <i class="fas fa-map-marker-alt"></i> MODL, IMCN, UCLouvain, Belgium
                 <span style="color:var(--border)">|</span>
                 <i class="fab fa-orcid"></i> <a href="https://orcid.org/0000-0001-6837-6264" target="_blank" style="color:inherit">0000-0001-6837-6264</a>
             </p>
             <div class="hero-chips">
-                <span class="chip" style="border-color:rgba(69,214,255,.3);color:var(--teal)">Materials Discovery</span>
-                <span class="chip" style="border-color:rgba(69,214,255,.3);color:var(--teal)">MatterVial · VibroML · MEIDNet</span>
-                <span class="chip" style="border-color:rgba(255,61,90,.32);color:var(--primary)">GNNs · MLIPs</span>
-                <span class="chip" style="border-color:rgba(255,61,90,.32);color:var(--primary)">High-Throughput Screening</span>
-                <span class="chip" style="border-color:rgba(99,230,164,.3);color:var(--green)">Scientific Automation</span>
-                <span class="chip" style="border-color:rgba(99,230,164,.3);color:var(--green)">Industry R&amp;D</span>
+                <span class="chip" style="border-color:rgba(69,214,255,.3);color:var(--teal)">Representation learning</span>
+                <span class="chip" style="border-color:rgba(255,61,90,.32);color:var(--primary)">Machine-learned potentials · Generative models</span>
+                <span class="chip" style="border-color:rgba(99,230,164,.3);color:var(--green)">Autonomous research agents</span>
             </div>
             <div class="hero-stats">
-                <div class="stat-item"><span class="stat-num" data-target="0" id="sc-cit">0</span><span class="stat-label">Citations</span></div>
-                <div class="stat-item"><span class="stat-num" data-target="0" id="sc-h">0</span><span class="stat-label">h-index</span></div>
-                <div class="stat-item"><span class="stat-num" data-target="0" id="sc-i10">0</span><span class="stat-label">i10-index</span></div>
-                <div class="stat-item"><span class="stat-num" data-target="0" id="sc-pubs">0</span><span class="stat-label">Publications</span></div>
+                <div class="stat-item"><span class="stat-num" data-target="0" id="sc-cit">224</span><span class="stat-label">Citations</span></div>
+                <div class="stat-item"><span class="stat-num" data-target="0" id="sc-h">8</span><span class="stat-label">h-index</span></div>
+                <div class="stat-item"><span class="stat-num" data-target="0" id="sc-i10">8</span><span class="stat-label">i10-index</span></div>
             </div>
             <div class="hero-actions">
                 <a href="#research" class="btn btn-primary"><i class="fas fa-atom"></i> Research</a>
                 <a href="./assets/CV-RogerioAGouvea.pdf" target="_blank" class="btn btn-ghost"><i class="fas fa-file-pdf"></i> Download CV</a>
-                <a href="#publications" class="btn btn-ghost"><i class="fas fa-book-open"></i> Publications</a>
+                <a href="./garden/" class="btn btn-ghost"><i class="fas fa-seedling"></i> Explainers</a>
             </div>
         </div>
         <div class="hero-photo-wrap">
@@ -299,17 +342,41 @@
 
 <!-- ═══════ RESEARCH HIGHLIGHTS ═══════ -->
 <section id="research">
-    <div class="section-label">Research &amp; Engineering</div>
-    <h2 class="section-title">From <span style="color:var(--teal)">Science</span> to <span style="color:var(--primary)">Working Systems</span></h2>
+    <div class="section-label">Research</div>
+    <h2 class="section-title">Models that <span style="color:var(--teal)">learn</span> the physics, systems that <span style="color:var(--primary)">act</span> on it</h2>
     <p class="research-intro" style="margin-top:22px">
-        My work sits between <strong>materials science</strong>, <strong>machine learning</strong>, and
-        <strong>software engineering</strong>. I study systems ranging from halide perovskites and oxide
-        nanostructures to framework materials, and I build the methods that make materials data useful —
-        featurization, graph neural networks, symbolic regression, machine-learned potentials, and automated
-        workflows. The goal is the same in a research group or an industrial R&amp;D team: turn a hard scientific
-        problem into a reproducible tool that other people can actually use. Below is recent work, synced live
-        from Google Scholar.
+        I build the machine-learning methods and software that turn materials data into decisions: which
+        structure is stable, which composition to try, which experiment to run next. The aim is tools that
+        are <strong>accurate, interpretable and reproducible</strong> enough for other people to rely on.
+        Each theme below has an interactive explainer.
     </p>
+    <div class="theme-grid">
+        <div class="theme">
+            <i class="fas fa-diagram-project"></i>
+            <h3>Learning representations</h3>
+            <p>Bringing what graph neural networks learn into models you can read — latent features, symbolic formulas, small-data regimes.</p>
+            <a href="./garden/mattervial/">MatterVial explainer →</a>
+        </div>
+        <div class="theme">
+            <i class="fas fa-wave-square"></i>
+            <h3>Machine-learned potentials</h3>
+            <p>High-throughput phonons and structure prediction at scale: find unstable structures, follow them downhill to stable ones.</p>
+            <a href="./garden/vibroml/">VibroML explainer →</a>
+        </div>
+        <div class="theme">
+            <i class="fas fa-wand-magic-sparkles"></i>
+            <h3>Generative design</h3>
+            <p>Multimodal generative models that propose crystals from target properties, closed with physics-based repair loops.</p>
+            <a href="./garden/meidnet/">MEIDNet explainer →</a>
+        </div>
+        <div class="theme">
+            <i class="fas fa-robot"></i>
+            <h3>Autonomous research</h3>
+            <p>Agentic workflows and self-driving labs, with the provenance discipline that keeps AI-assisted results checkable.</p>
+            <a href="./garden/ai-research-kit/">Research kit explainer →</a>
+        </div>
+    </div>
+    <h3 class="sub-head">Recent papers</h3>
     <div class="cite-pills" id="topCites"></div>
 </section>
 
@@ -317,10 +384,12 @@
 <section id="projects">
     <div class="section-label">Software</div>
     <h2 class="section-title">Projects</h2>
-    <p class="section-sub">Rendered from <code>projects.json</code> — agents add entries as work ships.</p>
+    <p class="section-sub">Open-source research software, each with a paper or an interactive walkthrough.</p>
     <div class="grid" id="projGrid">
         <div class="empty-state">Loading projects…</div>
     </div>
+    <h3 class="sub-head" id="moreHead" hidden>More</h3>
+    <div class="grid more-grid" id="projMore"></div>
 </section>
 
 <!-- ═══════ ABOUT ═══════ -->
@@ -330,29 +399,24 @@
     <div class="about-grid" style="margin-top:30px">
         <div>
             <div class="about-text">
-                <p>I am a <strong>Postdoctoral Researcher at MODL, IMCN, UCLouvain (Belgium)</strong> in the group of
-                   <strong>Gian-Marco Rignanese</strong>, where I advance the group's computational infrastructure.
-                   I developed <strong>MatterVial</strong>, a hybrid framework for enhanced accuracy and explainable
-                   AI; created <strong>VibroML</strong> to automate structural remediation with machine-learned
-                   potentials; and co-developed <strong>MEIDNet</strong>, a multimodal generative AI framework for
-                   inverse materials design — alongside custom GNNs and agentic frameworks wired into
-                   high-throughput workflows.</p>
-                <p>I hold a <strong>PhD in Materials Science (UFRGS)</strong>, where I researched lead-free
-                   perovskites for solar cells and LEDs using DFT and machine learning. During a doctoral exchange
-                   at UCLouvain I enhanced the <strong>MODNet</strong> machine-learning package with a novel
-                   featurizer that significantly boosted benchmark performance — a model later instrumental in
-                   discovering new perovskites in my thesis and in my first-author <em>npj Computational
-                   Materials</em> (2026) paper combining feature-based approaches, GNNs, and symbolic regression.</p>
-                <p>My path into computational materials science began with an undergraduate internship at the
-                   <strong>University of Toronto</strong>, followed by a Master's in Computational Modelling on
-                   electromagnetic solar-cell simulations. After my PhD, a postdoctoral fellowship at
-                   <strong>UFRGS</strong> took me into self-driving laboratories — automated robotic platforms
-                   coupled with ML and LLM agentic frameworks to steer the discovery and solution-based synthesis
-                   of optoelectronic materials. What drives me is <strong>automation, software development, and
-                   machine learning applied to real problems</strong> — building tools that are reproducible,
-                   explainable, and useful beyond a single paper, whether for a research group or an industrial
-                   R&amp;D team. I care about robust engineering, complex research challenges, and collaboration
-                   across disciplines.</p>
+                <p>I am a <strong>Postdoctoral Researcher at MODL, IMCN, UCLouvain</strong> in the group of
+                   <strong>Gian-Marco Rignanese</strong>. I lead development of the group's ML infrastructure:
+                   <strong>MatterVial</strong> (hybrid, interpretable models), <strong>VibroML</strong>
+                   (automated stability remediation with machine-learned potentials) and, with colleagues,
+                   <strong>MEIDNet</strong> (multimodal generative design) — plus custom GNNs and agentic
+                   workflows wired into high-throughput pipelines.</p>
+                <p>I came to this from physics-based simulation: a PhD in Materials Science at UFRGS on
+                   lead-free perovskites, then a postdoc building self-driving laboratories that couple robotic
+                   platforms with ML and LLM agents. What I care about is <strong>research software that holds up</strong>:
+                   reproducible, explainable, and useful beyond a single paper — and the collaboration across
+                   disciplines it takes to get there.</p>
+                <ul class="timeline">
+                    <li><strong>Postdoctoral Researcher — MODL, IMCN, UCLouvain</strong>ML infrastructure, generative design, agentic workflows</li>
+                    <li><strong>Postdoctoral fellow — UFRGS</strong>Self-driving labs: robotics + ML + LLM agents for optoelectronic materials</li>
+                    <li><strong>PhD, Materials Science — UFRGS</strong>DFT + ML for lead-free perovskites; MODNet featurizer developed during an exchange at UCLouvain</li>
+                    <li><strong>M.Sc., Computational Modelling</strong>Electromagnetic simulation of solar cells</li>
+                    <li><strong>Research internship — University of Toronto</strong>Start of the path into computational materials science</li>
+                </ul>
             </div>
             <div class="thesis-box">
                 <strong>Ph.D. Thesis</strong>
@@ -386,6 +450,7 @@
     <h2 class="section-title">Skills</h2>
     <div class="skill-group" style="margin-top:30px">
         <h3>Ab-initio &amp; Atomistic</h3>
+        <p class="skill-note">Used in VibroML, ProtoCSP and the perovskite work.</p>
         <div class="skill-chips">
             <span class="chip">Quantum ESPRESSO</span><span class="chip">VASP</span><span class="chip">CRYSTAL</span>
             <span class="chip">Abinit</span><span class="chip">ASE / Pymatgen</span><span class="chip">MatMiner</span>
@@ -395,6 +460,7 @@
     </div>
     <div class="skill-group">
         <h3>Machine Learning &amp; AI</h3>
+        <p class="skill-note">Used in MatterVial, MODNet / modnet-pt, MEIDNet and the research kit.</p>
         <div class="skill-chips">
             <span class="chip">PyTorch</span><span class="chip">TensorFlow</span><span class="chip">Scikit-learn</span>
             <span class="chip">Hugging Face</span><span class="chip">SHAP · LIME</span>
@@ -403,6 +469,7 @@
     </div>
     <div class="skill-group">
         <h3>Data &amp; HPC</h3>
+        <p class="skill-note">How the above runs at scale: Slurm clusters, GPUs, containers, CI.</p>
         <div class="skill-chips">
             <span class="chip">Python</span><span class="chip">SQL · DuckDB · MongoDB</span>
             <span class="chip">Polars · Pandas · Plotly · Streamlit</span><span class="chip">Slurm · CUDA</span>
@@ -432,17 +499,18 @@
 <section id="garden">
     <div class="section-label">Field Notes</div>
     <h2 class="section-title">Digital Garden</h2>
-    <p class="section-sub">Interactive explainers and short notes on papers, ideas, and tools — tended together with my agents.</p>
+    <p class="section-sub">Interactive explainers and short notes on papers, ideas and tools — hands-on ways to see how the methods work.</p>
     <div class="hscroll" id="gardenGrid">
         <div class="empty-state">Loading posts…</div>
     </div>
-    <a class="btn ghost" href="./garden/" style="margin-top:26px;display:inline-block">Open the garden →</a>
+    <a class="btn btn-ghost" href="./garden/" style="margin-top:26px;display:inline-block">Open the garden →</a>
 </section>
 
 <!-- ═══════ CONTACT ═══════ -->
 <section id="contact">
     <div class="section-label">Get in touch</div>
     <h2 class="section-title">Contact</h2>
+    <p class="research-intro" style="margin-top:18px">If you are building machine learning for scientific discovery, or want to talk about any of the work above, I would like to hear from you.</p>
     <div class="contact-links" style="margin-top:30px">
         <a class="contact-link" href="https://github.com/rogeriog" target="_blank">
             <i class="fab fa-github"></i>
@@ -472,7 +540,7 @@
 </section>
 
 <footer>
-    <p>© <span id="yr"></span> Rogério Gouvêa · Built &amp; maintained with autonomous agents · <a href="https://github.com/rogeriog/rogeriog.github.io">source</a></p>
+    <p>© <span id="yr"></span> Rogério Gouvêa · <a href="./garden/openclaw-fleet/">How this site is maintained</a> · <a href="https://github.com/rogeriog/rogeriog.github.io">source</a></p>
 </footer>
 
 <script>
@@ -492,14 +560,15 @@ function countUp(el, target, dur = 1200) {
 }
 
 /* ── PUBLICATIONS — Scholar-synced JSON powers stats, highlights, and list ── */
-fetch('./publications.json?nocache=' + Date.now())
-    .then(r => r.ok ? r.json() : Promise.reject())
-    .then(data => {
+Promise.all([
+    fetch('./publications.json?nocache=' + Date.now()).then(r => r.ok ? r.json() : Promise.reject()),
+    fetch('./publications-curation.json?nocache=' + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null)
+])
+    .then(([data, curation]) => {
         const pubs = data.publications || [];
         countUp(document.getElementById('sc-cit'), data.total_citations || 0);
         countUp(document.getElementById('sc-h'), data.h_index || 0);
         countUp(document.getElementById('sc-i10'), data.i10_index || 0);
-        countUp(document.getElementById('sc-pubs'), pubs.length);
         document.getElementById('pubSyncLabel').textContent =
             data.updated ? `Synced from Google Scholar · ${data.updated.replace('_CACHED',' (cached)')}` : 'Syncs from Google Scholar daily';
         const stat = document.getElementById('scholar-contact-stat');
@@ -510,26 +579,50 @@ fetch('./publications.json?nocache=' + Date.now())
         // Highlights: newest work first — current tools matter more than citation count
         const pubsByYear = [...pubs].sort((a, b) =>
             (b.year || 0) - (a.year || 0) || (b.citations || 0) - (a.citations || 0));
-        const top = pubsByYear.filter(p => p.citations > 0).slice(0, 6);
+        const cnorm = s => (s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+        const featList = (curation && curation.featured) || [];
+        let top = featList.map(c => [pubs.find(p => cnorm(p.title).includes(cnorm(c.match))), c]).filter(x => x[0]).slice(0, 5)
+            .map(([p, c]) => ({ ...p, url: c.url || p.url, journal: c.venue || p.journal }));
+        if (!top.length) top = pubsByYear.filter(p => p.citations > 0).slice(0, 5);
         document.getElementById('topCites').innerHTML = top.map(p =>
-            `<a class="cite-pill" href="${p.url || '#'}" target="_blank">
+            `<a class="cite-pill" href="${p.url || '#'}" target="_blank" rel="noopener">
                 <i class="fas fa-file-alt"></i>
-                <span>${p.title.length > 52 ? p.title.slice(0, 52) + '…' : p.title} <em>${(p.journal || '').split(',')[0]}</em> ${p.year || ''}</span>
-                <span class="cite-count">${p.citations} cites</span>
+                <span>${p.title.length > 52 ? p.title.slice(0, 52) + '…' : p.title} <em>${(p.journal || '').split(',')[0].replace(/ \d+ \(.*$/, '')}</em> ${p.year || ''}</span>
+                ${p.citations ? `<span class="cite-count">${p.citations} cites</span>` : ''}
             </a>`).join('') || '<div class="empty-state">Highlights appear once Scholar sync runs.</div>';
 
-        // Full list
+        // Full list — curated via publications-curation.json (featured / links / hide)
         if (!pubs.length) { document.getElementById('pubList').innerHTML = '<div class="empty-state">Publications will appear once Scholar sync is configured.</div>'; return; }
-        document.getElementById('pubList').innerHTML = pubsByYear.map(p => `
+        const cur = curation || { featured: [], hide: [] };
+        const norm = s => (s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+        const findCur = p => (cur.featured || []).find(c => norm(p.title).includes(norm(c.match)));
+        const hidden = p => (cur.hide || []).some(h => norm(p.title).includes(norm(h)));
+        const item = (p, c) => {
+            const url = (c && c.url) || p.url;
+            const venue = (c && c.venue) || p.journal || '';
+            const links = [];
+            if (c && c.preprint) links.push(`<a href="${c.preprint}" target="_blank" rel="noopener">preprint</a>`);
+            if (c && c.code) links.push(`<a href="${c.code}" target="_blank" rel="noopener">code</a>`);
+            if (c && c.explainer) links.push(`<a href="${c.explainer}">explainer</a>`);
+            return `
             <div class="pub-item">
                 <div class="pub-year">${p.year || ''}</div>
                 <div class="pub-body">
-                    <h3>${p.url ? `<a href="${p.url}" target="_blank" style="color:inherit;text-decoration:none">${p.title}</a>` : p.title}</h3>
+                    <h3>${url ? `<a href="${url}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">${p.title}</a>` : p.title}${c && c.flag ? `<span class="pub-flag">${c.flag}</span>` : ''}</h3>
                     <div class="pub-authors">${p.authors || ''}</div>
-                    <div class="pub-venue">${p.journal || ''}</div>
+                    <div class="pub-venue">${venue}</div>
+                    ${links.length ? `<div class="pub-links">${links.join('')}</div>` : ''}
                 </div>
                 ${p.citations ? `<div class="pub-cites">${p.citations} cites</div>` : ''}
-            </div>`).join('');
+            </div>`;
+        };
+        const visible = pubsByYear.filter(p => !hidden(p));
+        const feat = [], other = [];
+        visible.forEach(p => { const c = findCur(p); (c ? feat : other).push([p, c]); });
+        feat.sort((a, b) => (cur.featured.indexOf(a[1]) - cur.featured.indexOf(b[1])));
+        document.getElementById('pubList').innerHTML =
+            (feat.length ? feat : other.slice(0, 8)).map(([p, c]) => item(p, c)).join('') +
+            (feat.length && other.length ? `<details class="pub-more"><summary>All other publications (${other.length})</summary>${other.map(([p, c]) => item(p, c)).join('')}</details>` : '');
     })
     .catch(() => {
         document.getElementById('topCites').innerHTML = '<div class="empty-state">Highlights appear once Scholar sync runs.</div>';
@@ -547,17 +640,23 @@ fetch('./projects.json?nocache=' + Date.now())
             const ext = /^https?:/.test(l.url);
             return `<a class="card-link" href="${l.url}"${ext ? ' target="_blank" rel="noopener"' : ''}><i class="fas ${ext ? 'fa-external-link-alt' : 'fa-arrow-right'}"></i> ${l.label}</a>`;
         };
-        grid.innerHTML = projects.map(p => {
+        const card = (p, compact) => {
             const links = (p.links && p.links.length) ? p.links : (p.url ? [{ label: 'Open', url: p.url }] : []);
             return `
-            <div class="card">
+            <div class="card${compact ? ' compact' : ''}">
                 ${p.logo ? `<img class="card-logo" src="${p.logo}" alt="${p.name} logo" loading="lazy">` : ''}
                 <h3>${p.name}</h3>
                 <p>${p.description || ''}</p>
                 <div class="card-tags">${(p.tags || []).map(t => `<span class="tag">${t}</span>`).join('')}</div>
                 <div class="card-links">${links.map(linkHtml).join('')}</div>
             </div>`;
-        }).join('');
+        };
+        const feat = projects.filter(p => p.featured), rest = projects.filter(p => !p.featured);
+        grid.innerHTML = (feat.length ? feat : projects).map(p => card(p, false)).join('');
+        if (feat.length && rest.length) {
+            document.getElementById('moreHead').hidden = false;
+            document.getElementById('projMore').innerHTML = rest.map(p => card(p, true)).join('');
+        }
     })
     .catch(() => {
         document.getElementById('projGrid').innerHTML = '<div class="empty-state">Projects coming soon.</div>';

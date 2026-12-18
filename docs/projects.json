@@ -2,7 +2,7 @@
   "projects": [
     {
       "name": "MatterVial",
-      "description": "Hybrid materials-informatics framework combining feature-based descriptors, graph neural networks, and symbolic regression for accuracy + interpretability. Published in npj Computational Materials (2026) — my first-author paper.",
+      "description": "Hybrid materials-informatics framework that gives feature-based models what graph neural networks learn — latent features and symbolic formulas — for accuracy plus interpretability. First-author paper, npj Computational Materials (2026).",
       "tags": [
         "Materials Informatics",
         "GNNs",
@@ -14,7 +14,7 @@
       "links": [
         {
           "label": "Explainer",
-          "url": "/garden/mattervial/"
+          "url": "./garden/mattervial/"
         },
         {
           "label": "DOI",
@@ -24,11 +24,12 @@
           "label": "GitHub",
           "url": "https://github.com/rogeriog/MatterVial"
         }
-      ]
+      ],
+      "featured": true
     },
     {
       "name": "VibroML",
-      "description": "Automated toolkit for high-throughput vibrational analysis and dynamic-instability remediation of crystalline materials using machine-learned potentials. arXiv preprint 2026; open code, support data and an 83k-structure Figshare dataset.",
+      "description": "Automated high-throughput vibrational analysis and dynamic-instability remediation of crystals with machine-learned potentials. arXiv 2026; code, support data and an 83k-structure dataset are open.",
       "tags": [
         "MLIPs",
         "DFT",
@@ -40,7 +41,7 @@
       "links": [
         {
           "label": "Explainer",
-          "url": "/garden/vibroml/"
+          "url": "./garden/vibroml/"
         },
         {
           "label": "arXiv",
@@ -50,7 +51,8 @@
           "label": "GitHub",
           "url": "https://github.com/rogeriog/VibroML"
         }
-      ]
+      ],
+      "featured": true
     },
     {
       "name": "ProtoCSP",
@@ -66,7 +68,7 @@
       "links": [
         {
           "label": "Explainer",
-          "url": "/garden/protocsp/"
+          "url": "./garden/protocsp/"
         },
         {
           "label": "arXiv (VibroML paper)",
@@ -76,7 +78,8 @@
           "label": "GitHub",
           "url": "https://github.com/rogeriog/ProtoCSP"
         }
-      ]
+      ],
+      "featured": true
     },
     {
       "name": "MEIDNet",
@@ -92,7 +95,7 @@
       "links": [
         {
           "label": "Explainer",
-          "url": "/garden/meidnet/"
+          "url": "./garden/meidnet/"
         },
         {
           "label": "DOI",
@@ -102,11 +105,12 @@
           "label": "GitHub",
           "url": "https://github.com/ABnano/MEIDNet"
         }
-      ]
+      ],
+      "featured": true
     },
     {
       "name": "modnet-pt",
-      "description": "PyTorch rewrite of MODNet with a scikit-learn API: fit(X, y) on plain DataFrames, no MODData. Full functional parity — featurization presets, FRR feature selection, joint learning, preset + genetic search, ensembles. Model-level parity confirmed on matbench_dielectric (MAE 0.347 vs 0.353 upstream).",
+      "description": "PyTorch rewrite of MODNet behind a scikit-learn API: fit(X, y) on plain DataFrames. Full functional parity, confirmed on matbench_dielectric (MAE 0.347 vs 0.353 upstream).",
       "tags": [
         "PyTorch",
         "Materials Informatics",
@@ -118,7 +122,7 @@
       "links": [
         {
           "label": "Explainer",
-          "url": "/garden/modnetpt/"
+          "url": "./garden/modnetpt/"
         },
         {
           "label": "GitHub",
@@ -127,38 +131,26 @@
       ]
     },
     {
-      "name": "rogeriog.github.io",
-      "description": "This portfolio site — a static GitHub Pages site designed, built, and maintained by a self-hosted OpenClaw agent fleet (gateway on Docker, Telegram-interfaced, scheduled jobs) in direct collaboration with me. The fleet writes the posts, curates the garden, and ships on push to main.",
-      "tags": [
-        "HTML/CSS",
-        "GitHub Pages",
-        "OpenClaw",
-        "Agents",
-        "Telegram"
-      ],
-      "url": "https://github.com/rogeriog/rogeriog.github.io",
-      "logo": "favicon.svg",
-      "links": [
-        {
-          "label": "GitHub",
-          "url": "https://github.com/rogeriog/rogeriog.github.io"
-        },
-        {
-          "label": "How the fleet works",
-          "url": "/garden/openclaw-fleet/"
-        }
-      ]
-    },
-    {
       "name": "AI-powered research kit",
-      "description": "Conventions, templates and tools for computational research done with AI coding agents: every number in a paper traceable to the script and results file that produced it, checked claims, pending numbers printed red, and a prompt-driven publication pipeline. Tested in real papers in computational materials science.",
+      "description": "Conventions and tools for computational research with AI coding agents: every number in a paper traceable to its script and results file, claims checked, pending numbers flagged. Tested on real materials-science papers.",
       "tags": [
         "AI agents",
         "Reproducibility",
         "Provenance",
         "LaTeX"
       ],
-      "url": "https://github.com/rogeriog/ai-powered-research-kit"
+      "url": "https://github.com/rogeriog/ai-powered-research-kit",
+      "logo": "garden/ai-research-kit/assets/logos/aikit.svg",
+      "links": [
+        {
+          "label": "Explainer",
+          "url": "./garden/ai-research-kit/"
+        },
+        {
+          "label": "GitHub",
+          "url": "https://github.com/rogeriog/ai-powered-research-kit"
+        }
+      ]
     }
   ]
 }

@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /garden/prototypes/
+Disallow: /garden/mattervial-encoders/
+Sitemap: https://rogeriog.github.io/sitemap.xml

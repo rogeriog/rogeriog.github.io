@@ -111,6 +111,10 @@
         .skill-doc code { font-family:monospace; font-size:.76rem; background:rgba(69,214,255,.10);
             padding:1px 5px; border-radius:5px; color:var(--teal); }
         .skill-doc b { color:var(--text); }
+        .filters { display:flex; gap:8px; flex-wrap:wrap; margin:0 0 22px; }
+        .filter-chip { font-family:inherit; font-size:.78rem; padding:5px 13px; border-radius:14px; cursor:pointer;
+            background:var(--bg-2); color:var(--text-muted); border:1px solid var(--border); transition:var(--transition); }
+        .filter-chip:hover, .filter-chip.on { border-color:var(--primary); color:var(--primary); }
     </style>
 </head>
 <body>
@@ -128,11 +132,11 @@
         <img src="../assets/garden-damselfly.jpg" alt="Damselfly — the garden's emblem">
         <div>
             <h1>Digital <span>Garden</span></h1>
-            <p>Short notes on papers, ideas, and tools I keep coming back to — computational
-               materials science, machine learning, and autonomous science. Tended together
-               with my OpenClaw agents; social versions go out after my review.</p>
+            <p>Interactive explainers and short notes on papers, ideas and tools I keep coming back to —
+               computational materials science, machine learning and autonomous science.</p>
         </div>
     </div>
+    <div class="filters" id="filters" hidden></div>
     <div class="post-list" id="postList">
         <p class="empty">Loading posts…</p>
     </div>
@@ -145,7 +149,7 @@
     <div class="drafts-section" id="draftsSection" hidden>
         <h2 class="pb-title">Drafts — awaiting review</h2>
         <p class="pb-sub">Posts and prototypes the agents have written but I haven't
-           approved yet. They stay off the main page until reviewed.</p>
+           approved yet. They stay off the public page until reviewed (this strip is only shown with ?drafts).</p>
         <div class="hscroll" id="draftList"></div>
     </div>
 </main>
@@ -161,8 +165,7 @@
             const all = data.posts || [];
             const posts = all.filter(p => !p.draft).sort((a,b) => b.date.localeCompare(a.date));
             const drafts = all.filter(p => p.draft).sort((a,b) => b.date.localeCompare(a.date));
-            if (!posts.length) { list.innerHTML = '<p class="empty">Nothing planted yet.</p>'; }
-            else list.innerHTML = posts.map(p => `
+            const card = p => `
                 <a class="post-card" href="${p.url || './' + p.slug + '.html'}">
                     ${p.logo ? `<img class="post-logo" src="${p.logo}" alt="${p.title} logo" loading="lazy">` : ''}
                     <div class="post-meta">
@@ -175,8 +178,22 @@
                         ${p.source_url ? `<span><i class="fas fa-file-lines"></i> source paper</span>` : ''}
                         ${p.x_url ? `<span><i class="fab fa-x-twitter"></i> discussed on X</span>` : ''}
                     </div>
-                </a>`).join('');
-            if (drafts.length) {
+                </a>`;
+            const draw = tag => {
+                const shown = tag ? posts.filter(p => (p.tags||[]).includes(tag)) : posts;
+                list.innerHTML = shown.length ? shown.map(card).join('') : '<p class="empty">Nothing planted yet.</p>';
+                document.querySelectorAll('.filter-chip').forEach(c => c.classList.toggle('on', c.dataset.tag === (tag || '')));
+            };
+            const counts = {};
+            posts.forEach(p => (p.tags||[]).forEach(t => counts[t] = (counts[t]||0) + 1));
+            const tags = Object.keys(counts).filter(t => counts[t] > 1).sort((a,b) => counts[b]-counts[a]);
+            if (tags.length) {
+                const fb = document.getElementById('filters'); fb.hidden = false;
+                fb.innerHTML = ['', ...tags].map(t => `<button class="filter-chip" type="button" data-tag="${t}">${t || 'all'}</button>`).join('');
+                fb.addEventListener('click', e => { if (e.target.dataset && e.target.dataset.tag !== undefined) draw(e.target.dataset.tag); });
+            }
+            draw('');
+            if (drafts.length && new URLSearchParams(location.search).has('drafts')) {
                 document.getElementById('draftsSection').hidden = false;
                 document.getElementById('draftList').innerHTML = drafts.map(p => `
                     <a class="post-card draft" href="${p.url || './' + p.slug + '.html'}">
