@@ -166,7 +166,7 @@
 
         /* ── GARDEN PREVIEW — horizontal scroll strip ── */
         .hscroll { display:flex; gap:22px; overflow-x:auto; padding-bottom:14px;
-            scroll-snap-type:x mandatory; -webkit-overflow-scrolling:touch; }
+            scroll-snap-type:x proximity; -webkit-overflow-scrolling:touch; }
         .hscroll .card { flex:0 0 300px; scroll-snap-align:start; }
         .hscroll::-webkit-scrollbar { height:8px; }
         .hscroll::-webkit-scrollbar-track { background:var(--bg-1); border-radius:4px; }
@@ -332,7 +332,7 @@
             <div class="hero-actions">
                 <a href="#research" class="btn btn-primary"><i class="fas fa-atom"></i> Research</a>
                 <a href="./assets/CV-RogerioAGouvea.pdf" target="_blank" class="btn btn-ghost"><i class="fas fa-file-pdf"></i> Download CV</a>
-                <a href="./garden/" class="btn btn-ghost"><i class="fas fa-seedling"></i> Explainers</a>
+                <a href="#garden" class="btn btn-ghost"><i class="fas fa-seedling"></i> Explainers</a>
             </div>
         </div>
         <div class="hero-photo-wrap">
@@ -686,6 +686,21 @@ fetch('./garden/posts.json?nocache=' + Date.now())
     .catch(() => {
         document.getElementById('gardenGrid').innerHTML = '<div class="empty-state">The garden is elsewhere.</div>';
     });
+
+/* Horizontal strips: mouse wheel scrolls sideways while the strip can still move,
+   then hands control back to the page at either end. */
+document.querySelectorAll('.hscroll').forEach(el => {
+    el.addEventListener('wheel', e => {
+        if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;          // trackpad sideways swipe: native
+        const max = el.scrollWidth - el.clientWidth;
+        if (max <= 0) return;
+        const atStart = el.scrollLeft <= 0 && e.deltaY < 0;
+        const atEnd = el.scrollLeft >= max - 1 && e.deltaY > 0;
+        if (atStart || atEnd) return;                                   // let the page scroll on
+        e.preventDefault();
+        el.scrollLeft += e.deltaY * (e.deltaMode === 1 ? 40 : 1);
+    }, { passive: false });
+});
 
 </script>
 </body>

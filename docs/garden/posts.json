@@ -28,6 +28,7 @@
     },
     {
       "slug": "mattervial",
+      "featured": true,
       "title": "Interactive MatterVial explainer",
       "date": "2026-11-11",
       "summary": "How MatterVial gives feature-based models the representations GNNs learn — latent features, SISSO formulas, an interpreter, and static element embeddings — as a clickable chapter walkthrough with live widgets.",
