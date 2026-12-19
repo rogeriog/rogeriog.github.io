@@ -2,6 +2,7 @@
   "projects": [
     {
       "name": "MatterVial",
+      "theme": "representations",
       "description": "Hybrid materials-informatics framework that gives feature-based models what graph neural networks learn — latent features and symbolic formulas — for accuracy plus interpretability. First-author paper, npj Computational Materials (2026).",
       "tags": [
         "Materials Informatics",
@@ -29,6 +30,7 @@
     },
     {
       "name": "VibroML",
+      "theme": "potentials",
       "description": "Automated high-throughput vibrational analysis and dynamic-instability remediation of crystals with machine-learned potentials. arXiv 2026; code, support data and an 83k-structure dataset are open.",
       "tags": [
         "MLIPs",
@@ -56,6 +58,7 @@
     },
     {
       "name": "ProtoCSP",
+      "theme": "potentials",
       "description": "Crystal-structure prediction by prototype search and transmutation, co-developed with the VibroML pipeline. Open source (MIT); presented in the VibroML paper.",
       "tags": [
         "Crystal Structure Prediction",
@@ -83,6 +86,7 @@
     },
     {
       "name": "MEIDNet",
+      "theme": "generative",
       "description": "Multimodal generative AI framework for inverse materials design, co-developed at MODL/UCLouvain with A. Babu, P. Vandergheynst, and G.-M. Rignanese. Published in npj Computational Materials (2026).",
       "tags": [
         "Generative AI",
@@ -110,6 +114,7 @@
     },
     {
       "name": "modnet-pt",
+      "theme": "representations",
       "description": "PyTorch rewrite of MODNet behind a scikit-learn API: fit(X, y) on plain DataFrames. Full functional parity, confirmed on matbench_dielectric (MAE 0.347 vs 0.353 upstream).",
       "tags": [
         "PyTorch",
@@ -132,6 +137,7 @@
     },
     {
       "name": "AI-powered research kit",
+      "theme": "autonomy",
       "description": "Conventions and tools for computational research with AI coding agents: every number in a paper traceable to its script and results file, claims checked, pending numbers flagged. Tested on real materials-science papers.",
       "tags": [
         "AI agents",
