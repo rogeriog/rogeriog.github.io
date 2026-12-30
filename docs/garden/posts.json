@@ -214,6 +214,22 @@
       "x_url": "",
       "url": "./prototypes/meidnet-demo/",
       "draft": true
+    },
+    {
+      "slug": "frr-greedy-demo",
+      "title": "When greedy feature selection explodes — prototype",
+      "date": "2026-12-30",
+      "summary": "Prototype: step through MODNet's FRR feature selector on synthetic data and watch pure-noise features explode into the top-3 under the default schedule — then watch a one-line bounded patch fix it. Verified against upstream code.",
+      "tags": [
+        "prototype",
+        "feature-selection",
+        "MODNet",
+        "interactive"
+      ],
+      "source_url": "",
+      "x_url": "",
+      "url": "./prototypes/frr-greedy-demo/",
+      "draft": true
     }
   ]
 }

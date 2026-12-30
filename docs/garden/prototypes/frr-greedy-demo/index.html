@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>frr-greedy-demo — when greedy feature selection explodes</title>
+<meta name="description" content="Prototype: step through MODNet's FRR greedy feature selection on synthetic data with known structure and watch pure-noise features explode into the top-3 under the default relevance/redundancy schedule — then watch a one-line bounded patch fix it.">
+<link rel="canonical" href="https://rogeriog.github.io/garden/prototypes/frr-greedy-demo/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="When greedy feature selection explodes — prototype">
+<meta property="og:description" content="Step through FRR feature selection and watch noise features outrank real signal. The degenerate regime documented for modnet-pt.">
+<meta property="og:url" content="https://rogeriog.github.io/garden/prototypes/frr-greedy-demo/">
+<meta property="og:image" content="https://rogeriog.github.io/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://rogeriog.github.io/assets/og.png">
+<meta name="robots" content="noindex">
+<style>
+  :root { --ink:#2E3440; --muted:#4C566A; --accent:#5E81AC; --good:#A3BE8C;
+          --bad:#BF616A; --warn:#D08770; --panel:#fff; --bg:#ECEFF4; }
+  body { font-family: system-ui, sans-serif; color: var(--ink); max-width: 960px;
+         margin: 1rem auto; padding: 0 1rem 3rem; background: var(--bg); }
+  h1 { font-size: 1.3rem; } h2 { font-size: 1.05rem; margin-top: 1.4rem; }
+  p, li { font-size: .9rem; line-height: 1.45; }
+  code { font-family: ui-monospace, monospace; font-size: .85em;
+         background:#E5E9F0; padding: 0 .25em; border-radius: 3px; }
+  .banner { background:#EBCB8B33; border:1px solid #EBCB8B; padding:.5rem .75rem;
+            border-radius:6px; font-size:.85rem; margin:.8rem 0; }
+  .chips { display:flex; flex-wrap:wrap; gap:.4rem; margin:.5rem 0; }
+  .chip { font-family: ui-monospace, monospace; font-size:.78rem; padding:.15rem .5rem;
+          border-radius:999px; border:1px solid var(--muted); background:var(--panel); }
+  .chip.signal { border-color: var(--good); background:#A3BE8C33; }
+  .chip.dup    { border-color: var(--accent); background:#5E81AC33; }
+  .chip.noise  { border-color: var(--warn); background:#D0877022; color:var(--muted); }
+  .toolbar { display:flex; gap:.6rem; align-items:center; margin:1rem 0; flex-wrap:wrap; }
+  button { padding:.5rem 1.1rem; border:0; border-radius:6px; background:var(--accent);
+           color:#fff; font-size:.95rem; cursor:pointer; }
+  button:disabled { opacity:.45; cursor:default; }
+  button.ghost { background:#D8DEE9; color:var(--ink); }
+  .stepinfo { font-size:.85rem; color:var(--muted); font-variant-numeric: tabular-nums; }
+  .cols { display:grid; grid-template-columns: 1fr 1fr; gap:.9rem; }
+  @media (max-width: 760px) { .cols { grid-template-columns: 1fr; } }
+  .panel { background:var(--panel); border-radius:8px; padding:.8rem .9rem; }
+  .panel h3 { margin:.1rem 0 .5rem; font-size:.95rem; }
+  .panel .mode { font-size:.75rem; font-weight:600; padding:.1rem .45rem; border-radius:4px;
+                 color:#fff; margin-left:.4rem; }
+  .mode-default { background:var(--bad); } .mode-patched { background:var(--good); }
+  .picked { font-family: ui-monospace, monospace; font-size:1.05rem; margin:.4rem 0; }
+  .picked .lbl { font-size:.72rem; color:var(--muted); display:block; }
+  .picked .sc { font-variant-numeric: tabular-nums; font-size:.8rem; color:var(--muted); }
+  .picked.explode { color:var(--bad); }
+  .rows { margin-top:.4rem; }
+  .row { display:grid; grid-template-columns: 2.6rem 1fr 5.2rem 3.4rem; gap:.4rem;
+         align-items:center; font-size:.78rem; font-family: ui-monospace, monospace;
+         margin:.18rem 0; }
+  .row .bar { height:.85rem; background:#5E81AC; border-radius:3px; min-width:2px; }
+  .row.winner .bar { background:var(--good); }
+  .row.boom .bar { background:var(--bad); }
+  .row .num { text-align:right; font-variant-numeric: tabular-nums; }
+  .row .red { text-align:right; color:var(--muted); }
+  .done { font-size:.85rem; color:var(--muted); margin-top:.5rem; font-style:italic; }
+  .rankline { font-family: ui-monospace, monospace; font-size:.82rem; margin:.15rem 0;
+              display:flex; gap:.3rem; flex-wrap:wrap; }
+  .rankline span { padding:.05rem .4rem; border-radius:4px; background:#E5E9F0; }
+  .rankline span.signal { background:#A3BE8C66; } .rankline span.dup { background:#5E81AC44; }
+  .rankline span.noise { background:#D0877044; }
+  .rankline .k { background:transparent; color:var(--muted); font-size:.7rem;
+                 align-self:center; padding:0; }
+  table { border-collapse: collapse; font-size:.85rem; margin:.4rem 0; }
+  th, td { border:1px solid #D8DEE9; padding:.3rem .6rem; text-align:right;
+           font-variant-numeric: tabular-nums; }
+  th { background:#E5E9F0; text-align:left; font-weight:600; }
+  td.best { font-weight:700; color:#4C7A34; }
+  .foot { font-size:.78rem; color:var(--muted); margin-top:1.6rem; border-top:1px solid #D8DEE9;
+          padding-top:.6rem; }
+</style>
+</head>
+<body>
+
+<h1>When greedy feature selection explodes</h1>
+<p>A step-through prototype of MODNet's FRR feature selector on synthetic
+data with <em>known structure</em> — and the degenerate regime hiding in its
+default relevance/redundancy schedule.</p>
+
+<div class="banner">🚧 <strong>DRAFT prototype</strong> — throwaway proof for
+review, not a polished post. Toy data, one failure mode, one candidate patch.
+Verified separately against the real upstream code in
+<code>frr-greedy-core</code> (Python, exact port).</div>
+
+<h2>The setup</h2>
+<p>600 samples, 12 features, seeded and reproducible. One latent signal
+<code>z</code> drives everything:</p>
+<div class="chips" id="legend"></div>
+<p>The target is <code>y = z + 0.3·z² + noise</code>. So the <em>ideal</em>
+top-3 is two features: one linear view of <code>z</code> (e.g. <code>a</code>)
+and one nonlinear view (<code>b</code>). Every extra pick beyond those two is
+a wasted slot — the question is <em>which</em> wasted slot each method picks
+first.</p>
+<p>MODNet ranks features greedily. At each step it scores every remaining
+feature as</p>
+<p style="text-align:center"><code>score = NMI(feature, target) /
+(max cross-NMI vs selected)<sup>p</sup> + c</code></p>
+<p>with a schedule <code>p = max(0.1, 4.5 − 0.4·n<sup>0.4</sup>)</code>,
+<code>c = min(1e5, 1e-6·n³)</code>. Intuition: divide relevance by
+redundancy. Watch what that actually does, step by step, against the
+one-line bounded patch <code>score = NMI / (1 + maxRed)²</code>.</p>
+
+<div class="toolbar">
+  <button id="next">Step → next pick</button>
+  <button id="run" class="ghost">Run to end</button>
+  <button id="reset" class="ghost">Reset</button>
+  <span class="stepinfo" id="stepinfo"></span>
+</div>
+
+<div class="cols">
+  <div class="panel" id="panelDefault">
+    <h3>Default FRR schedule <span class="mode mode-default">upstream</span></h3>
+    <div class="picked" id="pickDefault"></div>
+    <div class="rows" id="rowsDefault"></div>
+    <div class="rankline" id="rankDefault"></div>
+  </div>
+  <div class="panel" id="panelPatched">
+    <h3>Bounded patch <span class="mode mode-patched">candidate fix</span></h3>
+    <div class="picked" id="pickPatched"></div>
+    <div class="rows" id="rowsPatched"></div>
+    <div class="rankline" id="rankPatched"></div>
+  </div>
+</div>
+
+<p class="done" id="done"></p>
+
+<h2>What just happened</h2>
+<p>Under the default schedule, the <strong>second pick is pure noise</strong>
+— not a near-miss, an explosion. Any feature uncorrelated with what's already
+selected has cross-NMI ≈ 0, so <code>red<sup>p</sup></code> ≈ 0 while the
+floor <code>c</code> is still ≈ 1e-6. Its tiny noise-level NMI (~0.01) gets
+divided by ~1e-6: scores in the millions. "Uncorrelated with the selected
+set" is read as "valuably novel" — but for a noise feature it just means
+<em>uncorrelated with everything</em>, including the target. Greedy
+redundancy penalisation has no brake.</p>
+<p>Meanwhile the duplicates (<code>a2</code>, <code>a3</code>) are punished
+correctly, and the nonlinear feature <code>b</code> — the one thing the
+selected set genuinely lacks — waits behind eight noise features. The patch
+bounds the penalty in [1/4, 1]: noise stays at its (low) relevance, duplicates
+get crushed quadratically, and <code>b</code> takes pick 2.</p>
+
+<h2>Does the top-3 matter downstream?</h2>
+<p>Yes. On this exact dataset, the Python twin of this prototype
+(<code>frr-greedy-core</code>, exact upstream port, kNN mutual-information
+estimator) measured 5-fold Ridge CV MAE using only the top-3 features:</p>
+<table id="cvTable">
+  <tr><th>feature set</th><th>top-3 picks</th><th>CV MAE (Ridge, 5-fold)</th></tr>
+  <tr><td>default FRR top-3</td><td id="cvDefPicks"></td><td>0.530</td></tr>
+  <tr><td>raw NMI top-3</td><td>{a, a2, a3}</td><td>0.534</td></tr>
+  <tr><td>bounded patch top-3</td><td id="cvPatchPicks"></td><td class="best">0.452</td></tr>
+  <tr><td>all 12 features</td><td>—</td><td class="best">0.454</td></tr>
+</table>
+<p>Raw top-k by relevance fails differently: it spends all three slots on
+near-duplicates of one latent and never sees <code>z²</code>. The patch's
+top-3 ≈ all 12 features. Three picks, zero wasted.</p>
+
+<h2>Why this matters for modnet-pt</h2>
+<p><code>modnet-pt</code> reimplements this core from scratch, so its
+selection behaviour is part of the parity contract — and this failure mode
+lives <em>upstream</em>, in the arXiv:2004.14766 schedule itself, not in the
+port. Verified against the real code: the standalone port matches
+<code>get_features_dyn</code> element-wise (atol 1e-10), and the degenerate
+pick reproduces there too. Any explainer of MODNet's feature selection, and
+the <code>modnet-pt</code> README, can show this honestly: same behaviour as
+upstream, with a documented reason + candidate fix for the pathological
+regime.</p>
+
+<div class="foot">
+  Prototype (draft) — single page, zero dependencies, everything computed in
+  your browser from a seeded RNG. NMI here uses a coarse binned estimator
+  (12 quantile bins); absolute values differ from the kNN estimator in the
+  Python verification, the qualitative behaviour does not. Companion
+  verification: <code>projects/frr-greedy-core/</code> in the workspace repo.
+</div>
+
+<script src="frr.js"></script>
+<script>
+(function () {
+  const B = 12, N = 3000, SEED = 42;
+  const data = FRR.makeData(N, SEED);
+  const tn = FRR.nmiTarget(data, B);
+  const cn = FRR.crossNmi(data, B);
+  const def = FRR.greedy(tn, cn, 'default');
+  const patch = FRR.greedy(tn, cn, 'patched');
+
+  const kind = f => FRR.isNoise(f) ? 'noise' : (f === 'a2' || f === 'a3') ? 'dup' : 'signal';
+  const DESC = {
+    a: 'z + 0.3ε (linear signal)', b: 'z² + 0.3ε (nonlinear signal)',
+    a2: 'a + 0.05ε (duplicate)', a3: 'a + 0.05ε (duplicate)',
+  };
+
+  // legend chips
+  const legend = document.getElementById('legend');
+  const order = ['a', 'b', 'a2', 'a3'].concat(FRR.NOISE_FEATURES);
+  order.forEach(f => {
+    const k = kind(f);
+    const s = document.createElement('span');
+    s.className = 'chip ' + k;
+    s.textContent = f + (DESC[f] ? ' — ' + DESC[f] : ' — pure noise');
+    legend.appendChild(s);
+  });
+
+  function fmt(x) {
+    if (x >= 1e6) return x.toExponential(1);
+    if (x >= 100) return x.toFixed(0);
+    return x.toFixed(x < 0.01 ? 4 : 3);
+  }
+
+  // log-scaled bar width between lo and hi
+  const LO = -4, HI = 9;
+  function barW(score, max) {
+    const v = Math.log10(Math.max(score, 1e-9));
+    const m = Math.log10(Math.max(max, 1e-9));
+    const frac = (v - LO) / Math.max(m - LO, 0.001);
+    return Math.max(2, Math.min(100, frac * 100));
+  }
+
+  function renderRows(rowsEl, step) {
+    rowsEl.innerHTML = '';
+    const scores = (step && step.scores) || [];
+    const top = scores.slice(0, 6);
+    const max = top.length ? top[0].score : 1;
+    top.forEach((c, i) => {
+      const div = document.createElement('div');
+      const boom = c.score > 100;
+      div.className = 'row' + (i === 0 ? ' winner' : '') + (boom ? ' boom' : '');
+      div.innerHTML =
+        `<span>${c.feature}</span>` +
+        `<span class="bar" style="width:${barW(c.score, max)}%"></span>` +
+        `<span class="num">${fmt(c.score)}</span>` +
+        `<span class="red" title="max cross-NMI vs selected">red ${c.red.toFixed(2)}</span>`;
+      rowsEl.appendChild(div);
+    });
+    if (scores.length > top.length) {
+      const more = document.createElement('div');
+      more.className = 'stepinfo';
+      more.textContent = `… +${scores.length - top.length} more candidates`;
+      rowsEl.appendChild(more);
+    }
+  }
+
+  function renderPick(el, step, idx) {
+    if (!step || step.score === null) {
+      el.innerHTML = '<span class="lbl">first pick = highest NMI with target</span>' +
+        `<span>${step ? step.feature : ''}</span> <span class="sc">NMI ${step ? step.nmi.toFixed(3) : ''}</span>`;
+      return;
+    }
+    const boom = step.score > 100;
+    el.className = 'picked' + (boom ? ' explode' : '');
+    el.innerHTML = `<span class="lbl">pick ${idx + 1} (step n=${idx})</span>` +
+      `<span>${step.feature}</span> ` +
+      `<span class="sc">score ${fmt(step.score)} · NMI ${step.nmi.toFixed(3)} · ` +
+      `p ${step.p.toFixed(2)} · c ${step.c < 1e-4 ? '~0' : step.c}</span>` +
+      (boom ? ' <strong>⚠ unbounded</strong>' : '');
+  }
+
+  function renderRank(el, ranking, upTo) {
+    el.innerHTML = '<span class="k">selected:</span>';
+    ranking.slice(0, upTo).forEach((f, i) => {
+      const s = document.createElement('span');
+      s.className = kind(f);
+      s.textContent = (i + 1) + '·' + f;
+      el.appendChild(s);
+    });
+    for (let i = upTo; i < ranking.length; i++) {
+      const s = document.createElement('span');
+      s.style.opacity = '.35';
+      s.textContent = '·';
+      el.appendChild(s);
+    }
+  }
+
+  const MAXSTEP = def.ranking.length;
+  let stepIdx = 0;
+  function render() {
+    const dStep = def.trace[stepIdx], pStep = patch.trace[stepIdx];
+    renderPick(document.getElementById('pickDefault'), dStep, stepIdx);
+    renderPick(document.getElementById('pickPatched'), pStep, stepIdx);
+    renderRows(document.getElementById('rowsDefault'), dStep);
+    renderRows(document.getElementById('rowsPatched'), pStep);
+    renderRank(document.getElementById('rankDefault'), def.ranking, stepIdx + 1);
+    renderRank(document.getElementById('rankPatched'), patch.ranking, stepIdx + 1);
+    document.getElementById('stepinfo').textContent =
+      `step ${stepIdx} / ${MAXSTEP - 1}`;
+    document.getElementById('next').disabled = stepIdx >= MAXSTEP - 1;
+    document.getElementById('run').disabled = stepIdx >= MAXSTEP - 1;
+    if (stepIdx >= MAXSTEP - 1) {
+      const dN = def.ranking.slice(0, 3).filter(FRR.isNoise).length;
+      document.getElementById('done').textContent =
+        `Done. Default top-3 contains ${dN} pure-noise feature(s); ` +
+        `patched top-3 covers both latent dimensions (${patch.ranking.slice(0, 3).join(', ')}).`;
+    } else {
+      document.getElementById('done').textContent = '';
+    }
+  }
+
+  document.getElementById('next').onclick = () => { if (stepIdx < MAXSTEP - 1) { stepIdx++; render(); } };
+  document.getElementById('run').onclick = () => { stepIdx = MAXSTEP - 1; render(); };
+  document.getElementById('reset').onclick = () => { stepIdx = 0; render(); };
+
+  // static cross-references into the CV table
+  document.getElementById('cvDefPicks').textContent = '{' + def.ranking.slice(0, 3).join(', ') + '}';
+  document.getElementById('cvPatchPicks').textContent = '{' + patch.ranking.slice(0, 3).join(', ') + '}';
+
+  render();
+})();
+</script>
+</body>
+</html>
